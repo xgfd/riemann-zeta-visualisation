@@ -1,0 +1,2821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Riemann Zeta &amp; Dirichlet Series — Interactive Notes</title>
+  <script>
+    if (window.self === window.top) document.documentElement.classList.add('standalone');
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Theme fallbacks & comfortable page margins when opened in a normal browser */
+    :root, html.standalone {
+      --background: #ffffff;
+      --foreground: #111827;
+      --muted-foreground: #6b7280;
+      --card: #f9fafb;
+      --card-border: #e5e7eb;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f3f4f6;
+      --secondary-foreground: #111827;
+      --chart-1: #2563eb;
+      --chart-2: #d97706;
+      --chart-3: #059669;
+      --chart-4: #9333ea;
+      background-color: var(--background);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root, html.standalone {
+        --background: #0d1117;
+        --foreground: #f3f4f6;
+        --muted-foreground: #9ca3af;
+        --card: #141820;
+        --card-border: #262c36;
+        --border: #30363d;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --secondary: #1f242d;
+        --secondary-foreground: #f3f4f6;
+        --chart-1: #60a5fa;
+        --chart-2: #fbbf24;
+        --chart-3: #34d399;
+        --chart-4: #c084fc;
+      }
+    }
+    html.standalone body {
+      background-color: var(--background);
+      padding: 28px 36px 44px;
+    }
+    html.standalone .notebook-shell {
+      max-width: 1120px;
+      margin-inline: auto;
+    }
+    @media (min-width: 1080px) {
+      .notebook-shell {
+        max-width: 1120px;
+        margin-inline: auto;
+        padding-inline: 20px;
+      }
+    }
+    .math-serif {
+      font-family: Georgia, "Times New Roman", Cambria, "STIXGeneral", serif;
+    }
+    .factor-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .factor-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+    input[type="range"] {
+      accent-color: var(--chart-1);
+    }
+    .def-card {
+      transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+    .def-card.active-def {
+      border-color: var(--chart-1);
+      box-shadow: 0 0 0 1px var(--chart-1);
+      background-color: var(--secondary);
+    }
+    .def-card[data-def="fn_sigma"].active-def {
+      border-color: var(--chart-3);
+      box-shadow: 0 0 0 1px var(--chart-3);
+    }
+    .def-card[data-def="fn_phi"].active-def {
+      border-color: var(--chart-2);
+      box-shadow: 0 0 0 1px var(--chart-2);
+    }
+    .def-card[data-def="fn_logz"].active-def {
+      border-color: var(--chart-4);
+      box-shadow: 0 0 0 1px var(--chart-4);
+    }
+    .series-highlight {
+      outline: 1.5px solid var(--chart-1);
+      outline-offset: 2px;
+      border-radius: 0.5rem;
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="notebook-shell py-1.5 space-y-2 select-none">
+
+    <!-- Section 0: Definitions (core series + arithmetic functions only) -->
+    <div class="pb-2 border-b border-[var(--card-border)] space-y-1.5">
+      <div class="flex items-center justify-between text-sm text-[var(--muted-foreground)]">
+        <span class="font-semibold tracking-wide uppercase">Definitions</span>
+        <span class="text-xs sm:text-sm">Hover to define &amp; spotlight &middot; Click a function to jump</span>
+      </div>
+
+      <!-- Core Series Definitions (2-column) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" data-def="dirichlet"
+          class="def-card text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-1)] cursor-pointer">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <span class="font-medium text-[var(--foreground)]">Dirichlet Series</span>
+            <span class="text-[var(--muted-foreground)]">encodes any <span class="math-serif italic">f</span>(n)</span>
+          </div>
+          <div class="math-serif text-base leading-snug mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            <span class="italic">D</span><sub class="italic text-xs">f</sub>(<span class="italic text-[var(--chart-1)]">s</span>)
+            = &Sigma;<sub class="text-xs">n&ge;1</sub>
+            <span class="italic">f</span>(n)/n<sup class="italic text-[var(--chart-1)]">s</sup>
+          </div>
+        </button>
+
+        <button type="button" data-def="zeta"
+          class="def-card text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-1)] cursor-pointer">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <span class="font-medium text-[var(--foreground)]">Riemann Zeta</span>
+            <span class="text-[var(--muted-foreground)]"><span class="math-serif italic">f</span>(n)=1 &middot; Re(<span class="math-serif italic">s</span>)&gt;1</span>
+          </div>
+          <div class="math-serif text-base leading-snug mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            &zeta;(<span class="italic text-[var(--chart-1)]">s</span>)
+            = &Sigma;<sub class="text-xs">n&ge;1</sub>
+            1/n<sup class="italic text-[var(--chart-1)]">s</sup>
+          </div>
+        </button>
+      </div>
+
+      <!-- Arithmetic Functions Glossary (4 peer cells) -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button type="button" data-def="fn_d" data-jump-mode="d"
+          class="def-card min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-1)] cursor-pointer text-sm">
+          <span class="math-serif text-base whitespace-nowrap">
+            <span class="italic font-semibold text-[var(--chart-1)]">d</span>(n)
+            = &Sigma;<sub class="italic text-[var(--muted-foreground)]">k|n</sub> 1
+          </span>
+          <span class="text-[var(--muted-foreground)] truncate">divisors</span>
+        </button>
+
+        <button type="button" data-def="fn_sigma" data-jump-mode="sigma"
+          class="def-card min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-3)] cursor-pointer text-sm">
+          <span class="math-serif text-base whitespace-nowrap">
+            <span class="italic font-semibold text-[var(--chart-3)]">&sigma;</span>(n)
+            = &Sigma;<sub class="italic text-[var(--muted-foreground)]">k|n</sub> <span class="italic">k</span>
+          </span>
+          <span class="text-[var(--muted-foreground)] truncate">div. sum</span>
+        </button>
+
+        <button type="button" data-def="fn_phi" data-jump-mode="phi_grid"
+          class="def-card min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-2)] cursor-pointer text-sm">
+          <span class="math-serif text-base whitespace-nowrap">
+            <span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(n)
+            = #{m&perp;n}
+          </span>
+          <span class="text-[var(--muted-foreground)] truncate">totient</span>
+        </button>
+
+        <button id="tabPhiBuckets" type="button" data-mode="phi_buckets" title="Open visual proof: Σ_{k|n} φ(k) = n (divisor buckets)"
+          class="mode-btn min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-2)] transition cursor-pointer text-sm">
+          <span class="math-serif text-base whitespace-nowrap">
+            &Sigma;<sub class="italic text-[var(--muted-foreground)]">k|n</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k) = n
+          </span>
+          <span class="text-[var(--muted-foreground)] truncate">proof</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Section 1: Multiplying by ζ(s) (Divisor-Sum Operator) -->
+    <div id="secDivisorSum" class="pb-2 border-b border-[var(--card-border)] space-y-1.5 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">
+          1. Multiplying by &zeta;(<span class="math-serif italic lowercase">s</span>) <span class="normal-case font-normal">&middot; divisor-sum operator</span>
+        </span>
+        <div class="flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5">
+          <button id="tabD" type="button" data-mode="d" title="f(k) = 1 → ζ(s)² = Σ_{n≥1} d(n)/nˢ"
+            class="mode-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer math-serif whitespace-nowrap">
+            f(k)=1 &rarr; <span class="italic font-semibold text-[var(--chart-1)]">d</span>(n)
+          </button>
+          <button id="tabSigma" type="button" data-mode="sigma" title="f(k) = k → ζ(s−1)ζ(s) = Σ_{n≥1} σ(n)/nˢ"
+            class="mode-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer math-serif whitespace-nowrap">
+            f(k)=k &rarr; <span class="italic font-semibold text-[var(--chart-3)]">&sigma;</span>(n)
+          </button>
+          <button id="tabPhiGrid" type="button" data-mode="phi_grid" title="f = φ → D_φ(s)ζ(s) = ζ(s−1) ⇒ D_φ = ζ(s−1)/ζ(s)"
+            class="mode-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer math-serif whitespace-nowrap">
+            f=<span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span> &rarr; n
+          </button>
+        </div>
+      </div>
+      <div data-def="conv"
+        class="def-card text-sm leading-relaxed text-[var(--muted-foreground)] rounded-md px-2 py-1 border border-transparent hover:border-[var(--chart-1)] cursor-pointer">
+        Multiplying any <span class="math-serif italic text-[var(--foreground)]">D<sub>f</sub>(s)</span> by <span class="math-serif text-[var(--foreground)]">&zeta;(s)</span> pairs every factor <span class="math-serif italic text-[var(--foreground)]">a&middot;b = n</span> (<span class="math-serif">f(a)/a<sup>s</sup> &middot; 1/b<sup>s</sup> = f(a)/n<sup>s</sup></span>), so the coefficient of <span class="math-serif text-[var(--foreground)]">1/n<sup>s</sup></span> sums <span class="math-serif italic text-[var(--foreground)]">f(k)</span> over all divisors <span class="math-serif italic text-[var(--foreground)]">k | n</span>:
+        <span class="math-serif text-[var(--foreground)] whitespace-nowrap"><span class="italic">D<sub>f</sub></span>&middot;&zeta; = &Sigma;<sub>n&ge;1</sub>(&Sigma;<sub class="italic">k|n</sub><span class="italic">f</span>(k))/n<sup class="italic text-[var(--chart-1)]">s</sup></span>.
+      </div>
+    </div>
+
+    <!-- Section 2: Taking ln ζ(s) (Isolating Prime Powers) -->
+    <div id="secLogZ" class="pb-2 border-b border-[var(--card-border)] space-y-1.5 text-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">
+          2. Taking <span class="math-serif normal-case font-semibold text-[var(--chart-4)]">ln &zeta;</span>(<span class="math-serif italic lowercase">s</span>) <span class="normal-case font-normal">&middot; isolating prime powers</span>
+        </span>
+        <div class="flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5">
+          <button id="tabLogZ" type="button" data-mode="logz" title="Euler Product → ln ζ(s) = Σ_p −ln(1−p⁻ˢ)"
+            class="mode-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer math-serif whitespace-nowrap">
+            <span class="font-semibold text-[var(--chart-4)]">ln &zeta;</span>(s) &rarr; p<sup>k</sup>
+          </button>
+        </div>
+      </div>
+      <div data-def="fn_logz" data-jump-mode="logz"
+        class="def-card text-sm leading-relaxed text-[var(--muted-foreground)] rounded-md px-2 py-1 border border-transparent hover:border-[var(--chart-4)] cursor-pointer">
+        Taking <span class="math-serif font-semibold text-[var(--chart-4)]">ln</span> turns &zeta;(s)'s prime product (<span class="math-serif">&times;</span>) into a sum (<span class="math-serif">+</span>), so distinct primes stop multiplying and only prime powers <span class="math-serif italic text-[var(--foreground)]">p<sup>k</sup></span> remain (with weight <span class="math-serif text-[var(--foreground)]">1/k</span>).
+      </div>
+    </div>
+
+    <!-- Row 2: Compact Playback & Mode-Specific Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--card-border)] text-sm">
+      <div class="flex items-center gap-1.5">
+        <button id="playBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer"
+          title="Play / Pause animation (Space)">
+          <span id="playIcon">▶</span>
+          <span id="playLabel">Play 1→8</span>
+        </button>
+        <button id="prevBtn" type="button"
+          class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+          title="Previous n (←)">‹</button>
+        <button id="nextBtn" type="button"
+          class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+          title="Next n (→)">›</button>
+        <button id="replayBtn" type="button"
+          class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+          title="Replay animation for current n">↻</button>
+      </div>
+
+      <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+        <span class="math-serif italic text-base text-[var(--foreground)] font-medium">n</span>
+        <input id="nSlider" type="range" min="1" max="16" value="8" class="w-28 sm:w-32 cursor-pointer" />
+        <span id="nSliderVal" class="font-mono tabular-nums text-base text-[var(--foreground)] w-6 text-right font-semibold">8</span>
+      </label>
+
+      <div id="cellRuleBadge" class="math-serif text-sm sm:text-base text-[var(--foreground)] flex items-center gap-1.5"></div>
+
+      <!-- Morph Stage Toggle (Euler Product -> ln ζ(s)) -->
+      <div id="logPhaseWrap" class="hidden flex items-center gap-0.5 rounded-md border border-[var(--border)] bg-[var(--card)] p-0.5">
+        <button type="button" data-log-phase="0"
+          class="log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer">1. Euler &times;</button>
+        <button type="button" data-log-phase="1"
+          class="log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer">2. Take ln</button>
+        <button type="button" data-log-phase="2"
+          class="log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium transition cursor-pointer">3. Expand &minus;ln</button>
+      </div>
+    </div>
+
+    <!-- Row 3: Top Dirichlet Series Strip -->
+    <div id="seriesRow" class="pb-1.5 border-b border-[var(--card-border)] transition">
+      <div class="flex items-center gap-2.5 overflow-x-auto px-0.5">
+        <div class="shrink-0 flex flex-col items-start pr-2.5 border-r border-[var(--border)] leading-tight">
+          <div id="seriesTitle" class="math-serif text-base font-semibold tracking-tight whitespace-nowrap"></div>
+          <div id="seriesFnLabel" class="math-serif italic text-sm text-[var(--muted-foreground)] mt-0.5 border-b border-dotted border-[var(--muted-foreground)] cursor-help whitespace-nowrap"></div>
+        </div>
+        <div id="seriesBar" class="flex items-center flex-1 min-w-0"></div>
+      </div>
+    </div>
+
+    <!-- Row 4: Interactive Stage (Canvas | Breakdown Panel) -->
+    <div class="grid grid-cols-12 gap-2.5 items-stretch">
+      <!-- Canvas Stage -->
+      <div id="canvasWrap" class="col-span-8 relative h-[350px] rounded-lg border border-[var(--card-border)] bg-[var(--card)] overflow-hidden">
+        <canvas id="gridCanvas" class="block w-full h-full cursor-pointer"></canvas>
+        <div id="hoverTip"
+          class="pointer-events-none absolute bottom-2 right-2.5 px-2.5 py-1 rounded text-sm font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] opacity-0 transition-opacity shadow-sm">
+        </div>
+      </div>
+
+      <!-- Breakdown & Intuition Panel -->
+      <div id="factorPanel" class="col-span-4 h-[350px] flex flex-col justify-between rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-2.5">
+        <div>
+          <div class="flex items-center justify-between gap-1 pb-1.5 border-b border-[var(--card-border)]">
+            <div id="panelHeaderLeft" class="math-serif text-base font-semibold">
+              <span class="italic">n</span> = <span id="panelN" class="text-[var(--chart-1)]">12</span>
+            </div>
+            <span id="panelFnReadout" class="math-serif text-base font-semibold text-[var(--foreground)] cursor-help whitespace-nowrap">
+              <span id="panelFnExpr" class="border-b border-dotted border-[var(--muted-foreground)]">&varphi;(12)</span> = <span id="panelVal" class="text-[var(--chart-2)] tabular-nums">4</span>
+            </span>
+          </div>
+
+          <div class="flex items-center justify-between mt-1.5 mb-1 px-1.5 text-sm text-[var(--muted-foreground)]">
+            <span id="colHeaderLeft" class="math-serif">Bucket <span class="italic">k</span> | <span class="italic">n</span></span>
+            <span id="panelSubLabel" class="math-serif">bucket &rarr; <span class="italic text-[var(--chart-2)] font-semibold">&varphi;(k)</span></span>
+          </div>
+
+          <div id="factorList" class="factor-scroll max-h-[168px] overflow-y-auto space-y-0.5 pr-0.5"></div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-[var(--card-border)]">
+          <div id="sumStrip" class="math-serif text-sm tabular-nums text-[var(--foreground)] whitespace-nowrap overflow-x-auto"></div>
+          <div id="insightText" class="text-sm leading-snug text-[var(--muted-foreground)]"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (() => {
+      const BASE_SERIES_MAX = 8;
+
+      function gcd(a, b) {
+        while (b !== 0) {
+          const t = a % b;
+          a = b;
+          b = t;
+        }
+        return a;
+      }
+
+      function eulerPhi(n) {
+        let count = 0;
+        for (let k = 1; k <= n; k++) {
+          if (gcd(k, n) === 1) count++;
+        }
+        return count;
+      }
+
+      function coprimesOf(n) {
+        const res = [];
+        for (let k = 1; k <= n; k++) {
+          if (gcd(k, n) === 1) res.push(k);
+        }
+        return res;
+      }
+
+      function getFactorPairs(n) {
+        const pairs = [];
+        for (let r = 1; r <= n; r++) {
+          if (n % r === 0) pairs.push({ r, c: n / r });
+        }
+        return pairs;
+      }
+
+      const LOG_PRIMES = [2, 3, 5, 7, 11];
+      const FRAC_GLYPHS = { 1: '1', 2: '½', 3: '⅓', 4: '¼', 5: '⅕' };
+
+      function factorize(n) {
+        const out = [];
+        let m = n;
+        for (let p = 2; p * p <= m; p++) {
+          if (m % p === 0) {
+            let e = 0;
+            while (m % p === 0) {
+              m /= p;
+              e++;
+            }
+            out.push({ p, e });
+          }
+        }
+        if (m > 1) out.push({ p: m, e: 1 });
+        return out;
+      }
+
+      function primePowerInfo(n) {
+        const factors = factorize(n);
+        if (factors.length === 1) {
+          return { isPrimePower: true, p: factors[0].p, k: factors[0].e, factors };
+        }
+        return { isPrimePower: false, p: null, k: 0, factors };
+      }
+
+      function logWeightStr(n) {
+        const info = primePowerInfo(n);
+        if (!info.isPrimePower) return '0';
+        return FRAC_GLYPHS[info.k] || `1/${info.k}`;
+      }
+
+      function formatFactorization(factors) {
+        if (!factors.length) return '1';
+        const supMap = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶' };
+        return factors.map(({ p, e }) => e === 1 ? String(p) : `${p}${String(e).split('').map(c => supMap[c] || c).join('')}`).join('·');
+      }
+
+      const MODES = {
+        d: {
+          seriesTitleHtml: '<span>D<sub class="text-[var(--chart-1)]">1</sub>(</span><span class="italic text-[var(--chart-1)]">s</span><span>)&middot;&zeta;(</span><span class="italic text-[var(--chart-1)]">s</span><span>)</span>',
+          fnSymbol: 'd',
+          fnColor: 'text-[var(--chart-1)]',
+          fnLabelHtml: '= &zeta;(s)<sup>2</sup> = D<sub class="font-semibold text-[var(--chart-1)]">d</sub>(s)',
+          fnDefKey: 'fn_d',
+          fnDefShort: 'd(n) = Σ_{k|n} 1 (number of positive divisors of n)',
+          subLabelHtml: 'cell &rarr; adds <span class="text-[var(--chart-1)] font-semibold">1</span>',
+          leftAxisLabel: 'ζ(s)',
+          topAxisLabel: 'ζ(s)',
+          ruleHtml: '<span>1/a<sup class="italic text-[var(--chart-1)]">s</sup> &middot; 1/b<sup class="italic text-[var(--chart-1)]">s</sup> = 1/(ab)<sup class="italic text-[var(--chart-1)]">s</sup></span>',
+          leftNum: () => 1,
+          topNum: () => 1,
+          cellNum: () => 1,
+          sliderMax: 8,
+          defNotes: {
+            dirichlet: 'Dirichlet series encode a sequence f(n) over nˢ. Here D₁(s)·ζ(s) = ζ(s)² encodes d(n), the divisor count.',
+            zeta: 'Both axes are copies of ζ(s) = Σ_{n≥1} 1/nˢ (since D₁(s) = ζ(s)), where every numerator is 1.',
+            conv: '×ζ(s) is the divisor-sum operator on any D_f(s): coeff of 1/nˢ becomes Σ_{k|n} f(k). With f(k)=1, Σ_{k|n} 1 = d(n).',
+          },
+        },
+        sigma: {
+          seriesTitleHtml: '<span>D<sub class="italic text-[var(--chart-3)]">k</sub>(</span><span class="italic text-[var(--chart-1)]">s</span><span>)&middot;&zeta;(</span><span class="italic text-[var(--chart-1)]">s</span><span>)</span>',
+          fnSymbol: 'σ',
+          fnColor: 'text-[var(--chart-3)]',
+          fnLabelHtml: '= &zeta;(s&minus;1)&zeta;(s) = D<sub class="font-semibold text-[var(--chart-3)]">&sigma;</sub>(s)',
+          fnDefKey: 'fn_sigma',
+          fnDefShort: 'σ(n) = Σ_{k|n} k (sum of all positive divisors of n)',
+          subLabelHtml: 'cell &rarr; adds <span class="italic text-[var(--chart-3)] font-semibold">a</span>',
+          leftAxisLabel: 'ζ(s−1)',
+          topAxisLabel: 'ζ(s)',
+          ruleHtml: '<span class="text-[var(--muted-foreground)] text-xs hidden sm:inline">D<sub class="italic text-[var(--chart-3)]">k</sub>(s)=&zeta;(s&minus;1) &middot;</span> <span><span class="text-[var(--chart-3)] font-semibold">a</span>/a<sup class="italic text-[var(--chart-1)]">s</sup> &middot; 1/b<sup class="italic text-[var(--chart-1)]">s</sup> = <span class="text-[var(--chart-3)] font-semibold">a</span>/(ab)<sup class="italic text-[var(--chart-1)]">s</sup></span>',
+          leftNum: (a) => a,
+          topNum: () => 1,
+          cellNum: (a) => a,
+          sliderMax: 8,
+          defNotes: {
+            dirichlet: 'With f(k)=k, D_k(s) = Σ_{n≥1} n/nˢ = ζ(s−1), so D_k(s)·ζ(s) = ζ(s−1)ζ(s) encodes σ(n).',
+            zeta: 'Left axis is D_k(s) = ζ(s−1) = Σ_{a≥1} a/aˢ; top axis is ζ(s) = Σ_{b≥1} 1/bˢ.',
+            conv: '×ζ(s) is the divisor-sum operator on any D_f(s): coeff of 1/nˢ becomes Σ_{k|n} f(k). With f(k)=k, Σ_{k|n} k = σ(n).',
+          },
+        },
+        phi_grid: {
+          seriesTitleHtml: '<span>D<sub class="text-[var(--chart-2)]">&varphi;</sub>(</span><span class="italic text-[var(--chart-1)]">s</span><span>)&middot;&zeta;(</span><span class="italic text-[var(--chart-1)]">s</span><span>)</span>',
+          fnSymbol: 'Σφ',
+          fnColor: 'text-[var(--chart-2)]',
+          fnLabelHtml: '= &zeta;(s&minus;1) = D<sub class="italic">k</sub>(s)',
+          fnDefKey: 'fn_phi',
+          fnDefShort: 'φ(n) = #{1 ≤ m ≤ n : gcd(m, n) = 1} (Euler totient)',
+          subLabelHtml: 'cell &rarr; +<span class="italic text-[var(--chart-2)] font-semibold">&varphi;(a)</span>',
+          leftAxisLabel: 'D_φ(s)',
+          topAxisLabel: 'ζ(s)',
+          ruleHtml: '<span><span class="text-[var(--chart-2)] font-semibold">&varphi;(a)</span>/a<sup class="italic text-[var(--chart-1)]">s</sup> &middot; 1/b<sup class="italic text-[var(--chart-1)]">s</sup> = <span class="text-[var(--chart-2)] font-semibold">&varphi;(a)</span>/(ab)<sup class="italic text-[var(--chart-1)]">s</sup></span>',
+          leftNum: (a) => eulerPhi(a),
+          topNum: () => 1,
+          cellNum: (a) => eulerPhi(a),
+          sliderMax: 8,
+          defNotes: {
+            dirichlet: 'Multiplying D_φ(s) by ζ(s) gives Σ_{n≥1} (Σ_{k|n} φ(k))/nˢ = Σ_{n≥1} n/nˢ = ζ(s−1), so D_φ(s) = ζ(s−1)/ζ(s).',
+            zeta: 'Left axis is D_φ(s) = Σ_{a≥1} φ(a)/aˢ; top axis is ζ(s) = Σ_{b≥1} 1/bˢ. Along ab = n, numerators sum to n.',
+            conv: '×ζ(s) is the divisor-sum operator on any D_f(s): with f = φ, Σ_{k|n} φ(k) = n ⇒ D_φ(s)·ζ(s) = ζ(s−1).',
+          },
+        },
+        phi_buckets: {
+          seriesTitleHtml: '<span>&zeta;(</span><span class="italic text-[var(--chart-1)]">s</span><span>&minus;1)/&zeta;(</span><span class="italic text-[var(--chart-1)]">s</span><span>)</span>',
+          fnSymbol: 'φ',
+          fnColor: 'text-[var(--chart-2)]',
+          fnLabelHtml: '<span class="font-semibold text-[var(--chart-2)]">&varphi;</span>(n)',
+          fnDefKey: 'fn_phi',
+          fnDefShort: 'φ(n) = #{1 ≤ m ≤ n : gcd(m, n) = 1} (Euler totient)',
+          subLabelHtml: 'bucket &rarr; <span class="italic text-[var(--chart-2)] font-semibold">&varphi;(k)</span>',
+          leftAxisLabel: '',
+          topAxisLabel: '',
+          ruleHtml: '<span>&Sigma;<sub class="italic">k|n</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k) = n &rArr; D<sub class="text-[var(--chart-2)]">&varphi;</sub>(<span class="italic text-[var(--chart-1)]">s</span>)&middot;&zeta;(<span class="italic text-[var(--chart-1)]">s</span>) = &zeta;(<span class="italic text-[var(--chart-1)]">s</span>&minus;1)</span>',
+          leftNum: () => 1,
+          topNum: () => 1,
+          cellNum: () => 1,
+          sliderMax: 12,
+          defNotes: {
+            dirichlet: 'The Dirichlet series of Euler totient φ(n) is Σ_{n≥1} φ(n)/nˢ = 1/1ˢ + 1/2ˢ + 2/3ˢ + 2/4ˢ + 4/5ˢ + …',
+            zeta: 'Since Σ_{k|n} φ(k) = n, multiplying D_φ(s) by ζ(s) produces ζ(s−1), so D_φ(s) = ζ(s−1)/ζ(s).',
+            conv: '×ζ(s) acts as the divisor-sum operator on any D_f(s): since Σ_{k|n} φ(k) = n, D_φ(s)·ζ(s) = ζ(s−1).',
+          },
+        },
+        logz: {
+          seriesTitleHtml: '<span class="text-[var(--chart-4)]">ln &zeta;</span>(<span class="italic text-[var(--chart-1)]">s</span>)',
+          fnSymbol: 'w',
+          fnColor: 'text-[var(--chart-4)]',
+          fnLabelHtml: '<span class="font-semibold text-[var(--chart-4)]">p<sup>k</sup></span> wt',
+          fnDefKey: 'fn_logz',
+          fnDefShort: 'ln ζ(s) = Σ_p Σ_{k≥1} (1/k)·p⁻ᵏˢ (weight 1/k on prime powers pᵏ, 0 otherwise)',
+          subLabelHtml: 'weight <span class="text-[var(--chart-4)] font-semibold">1/k</span>',
+          leftAxisLabel: '',
+          topAxisLabel: '',
+          ruleHtml: '<span>&minus;ln(1&minus;u) = u + <span class="text-[var(--chart-4)] font-semibold">&frac12;</span>u<sup>2</sup> + <span class="text-[var(--chart-4)] font-semibold">&frac13;</span>u<sup>3</sup> + &hellip; (u = p<sup class="italic text-[var(--chart-1)]">&minus;s</sup>)</span>',
+          leftNum: () => 1,
+          topNum: () => 1,
+          cellNum: () => 1,
+          sliderMax: 16,
+          defNotes: {
+            dirichlet: 'ln ζ(s) is a Dirichlet series supported ONLY on prime powers: weight 1 on primes p, 1/k on pᵏ, and 0 on mixed composites like 6.',
+            zeta: 'Euler product writes ζ(s) = Π_p (1 + p⁻ˢ + p⁻²ˢ + …) = Π_p (1 − p⁻ˢ)⁻¹. Taking ln turns that product Π into a sum Σ over primes!',
+            conv: 'Because ln turns × into +, cross-row products vanish: no two distinct primes can multiply, leaving only pure prime powers pᵏ.',
+          },
+        },
+      };
+
+      const state = {
+        mode: 'phi_grid',       // Open on D_f·ζ f(k)=φ(k) Grid; Σφ(k)=n is now its own top-level tab
+        n: 6,
+        lastNByMode: { d: 6, sigma: 6, phi_grid: 6, phi_buckets: 12, logz: 8 },
+        prevN: 6,
+        gridSize: 6,
+        playing: false,
+        hasPlayedOnce: false,
+        hoveredCell: null,
+        hoveredFactorIdx: -1,
+        hoveredDef: null,
+        pinnedDef: null,
+        // Ch 1, 2 & Ch 3 Grid hyperbola animation timing
+        traceStart: 0,
+        traceDuration: 820,
+        morphStart: 0,
+        morphDuration: 340,
+        morphFromN: 6,
+        isMorphing: false,
+        playTimer: null,
+        sparks: [],
+        revealedTotal: -1,
+        lastHitSet: new Set(),
+        // Ch 3 Euler totient buckets view
+        phiPopStart: 0,
+        hoveredFracIdx: -1,
+        hoveredBucketD: -1,
+        fracHitBoxes: [],
+        // Ch 4 Euler Product -> ln ζ(s) animation
+        logPhase: 2,            // 0 = Euler ×, 1 = Take ln (×→+), 2 = Expand −ln(1−u)
+        logLnT: 0,
+        logExpT: 0,
+        logTimers: [],
+        hoveredLogCell: null,   // { p, k }
+        hoveredLogK: -1,
+        logHitBoxes: [],
+      };
+
+      // DOM elements
+      const canvas = document.getElementById('gridCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasWrap = document.getElementById('canvasWrap');
+      const seriesRow = document.getElementById('seriesRow');
+      const seriesTitle = document.getElementById('seriesTitle');
+      const seriesFnLabel = document.getElementById('seriesFnLabel');
+      const seriesBar = document.getElementById('seriesBar');
+      const cellRuleBadge = document.getElementById('cellRuleBadge');
+      const factorPanel = document.getElementById('factorPanel');
+      const factorList = document.getElementById('factorList');
+      const sumStrip = document.getElementById('sumStrip');
+      const panelHeaderLeft = document.getElementById('panelHeaderLeft');
+      const panelFnExpr = document.getElementById('panelFnExpr');
+      const panelFnReadout = document.getElementById('panelFnReadout');
+      const panelSubLabel = document.getElementById('panelSubLabel');
+      const colHeaderLeft = document.getElementById('colHeaderLeft');
+      const panelVal = document.getElementById('panelVal');
+      const insightText = document.getElementById('insightText');
+      const nSlider = document.getElementById('nSlider');
+      const nSliderVal = document.getElementById('nSliderVal');
+      const playBtn = document.getElementById('playBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playLabel = document.getElementById('playLabel');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const replayBtn = document.getElementById('replayBtn');
+      const hoverTip = document.getElementById('hoverTip');
+      const logPhaseWrap = document.getElementById('logPhaseWrap');
+      const logPhaseBtns = document.querySelectorAll('.log-phase-btn');
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const defCards = document.querySelectorAll('.def-card');
+
+      function cfg() {
+        return MODES[state.mode];
+      }
+
+      function isPhiGrid() {
+        return state.mode === 'phi_grid';
+      }
+
+      function isPhiBuckets() {
+        return state.mode === 'phi_buckets';
+      }
+
+      function activeDef() {
+        return state.hoveredDef || state.pinnedDef;
+      }
+
+      function seriesCoeff(k, mode = state.mode) {
+        if (mode === 'logz') return logWeightStr(k);
+        if (mode === 'phi_grid') return k; // Σ_{d|k} φ(d) = k
+        if (mode === 'phi_buckets') return eulerPhi(k);
+        const pairs = getFactorPairs(k);
+        if (mode === 'd') return pairs.length;
+        return pairs.reduce((acc, p) => acc + p.c, 0);
+      }
+
+      function classifyNumber(n, pairs, total) {
+        if (state.mode === 'phi_grid') {
+          if (n === 1) {
+            return {
+              label: 'Unit',
+              insight: 'Only cell (1, 1) on ab = 1 gives (φ(1)/1ˢ)·(1/1ˢ) = 1/1ˢ = 1/1ˢ⁻¹.'
+            };
+          }
+          if (pairs.length === 2) {
+            return {
+              label: 'Prime',
+              insight: `On ab = ${n}, cells (1, ${n}) and (${n}, 1) give φ(1) + φ(${n}) = 1 + ${n - 1} = ${n}, so the term is ${n}/${n}ˢ = 1/${n}ˢ⁻¹.`
+            };
+          }
+          return {
+            label: 'Composite',
+            insight: `Every cell (a, b) on ab = ${n} multiplies (φ(a)/aˢ)·(1/bˢ) = φ(a)/${n}ˢ. Summing φ(a) over divisors a|${n} gives ${n}/${n}ˢ = 1/${n}ˢ⁻¹.`
+          };
+        }
+        if (state.mode === 'logz') {
+          const pp = primePowerInfo(n);
+          if (n === 1) {
+            return {
+              label: 'Unit',
+              insight: 'In Euler ×, picking 1 from every prime row gives 1/1ˢ. After taking ln, the leading 1 vanishes, so coeff = 0.'
+            };
+          }
+          if (pp.isPrimePower && pp.k === 1) {
+            return {
+              label: 'Prime',
+              insight: state.logPhase === 0
+                ? `Euler × builds ${n} by picking 1/${n}ˢ from row ${n} and 1 from every other prime row.`
+                : `Prime ${n} = ${n}¹ sits at column k=1 of −ln(1−${n}⁻ˢ), surviving with full weight 1.`
+            };
+          }
+          if (pp.isPrimePower) {
+            const wStr = logWeightStr(n);
+            return {
+              label: `Prime^${pp.k}`,
+              insight: state.logPhase === 0
+                ? `Euler × picks 1/${pp.p}^(${pp.k}s) from row ${pp.p} and 1 from all other rows to build 1/${n}ˢ.`
+                : `Taking ln turns × into + and stamps Taylor weight 1/k on p⁻ᵏˢ — so ${n} = ${formatFactorization(pp.factors)} gets weight ${wStr}.`
+            };
+          }
+          return {
+            label: 'Mixed (0)',
+            insight: state.logPhase === 0
+              ? `Euler × multiplies across rows (${formatFactorization(pp.factors)}) to form 1/${n}ˢ.`
+              : `${n} = ${formatFactorization(pp.factors)} mixes distinct primes. Since ln turns × into +, rows no longer multiply — so its ln ζ(s) coefficient is 0!`
+          };
+        }
+        if (state.mode === 'phi_buckets') {
+          if (n === 1) {
+            return {
+              label: 'Unit',
+              insight: 'Only integer is 1 (coprime to 1), so bucket k=1 holds {1} and φ(1) = 1.'
+            };
+          }
+          if (pairs.length === 2) {
+            return {
+              label: 'Prime',
+              insight: `Prime! Only ${n} goes to bucket k=1; the other ${n - 1} stay in k=${n}, so 1 + ${n - 1} = ${n}.`
+            };
+          }
+          return {
+            label: 'Composite',
+            insight: `Dividing each m ∈ 1…${n} by g = gcd(m, ${n}) sorts m/g into bucket k = ${n}/g (all φ(k) coprimes to k), so Σ_{k|${n}} φ(k) = ${n}.`
+          };
+        }
+        if (n === 1) {
+          return {
+            label: 'Unit',
+            insight: state.mode === 'd'
+              ? 'Only term 1×1 gives 1/1ˢ, contributing +1, so d(1) = 1.'
+              : 'Only term 1×1 gives 1/1ˢ, contributing a = 1, so σ(1) = 1.'
+          };
+        }
+        if (pairs.length === 2) {
+          return {
+            label: 'Prime',
+            insight: state.mode === 'd'
+              ? `Prime: each pair contributes 1. Only (1, ${n}) and (${n}, 1) exist, so d(${n}) = 2.`
+              : `Prime: every term a×b contributes a (from a/${n}ˢ), so summing a over edges gives σ(${n}) = 1 + ${n} = ${total}.`
+          };
+        }
+        if (state.mode === 'sigma' && total === 2 * n) {
+          return {
+            label: 'Perfect',
+            insight: `Every term a×b produces a/${n}ˢ and contributes a. As a visits every divisor of ${n}, the sum equals σ(${n}) = ${total} (= 2×${n}).`
+          };
+        }
+        const root = Math.round(Math.sqrt(n));
+        if (root * root === n) {
+          return {
+            label: 'Square',
+            insight: state.mode === 'd'
+              ? `Square: each term contributes 1; diagonal (${root}, ${root}) is unpaired, making d(${n}) = ${total} odd.`
+              : `Every term a×b produces a/${n}ˢ and contributes a (hitting ${root} once on the diagonal), so the sum equals σ(${n}) = ${total}.`
+          };
+        }
+        return {
+          label: 'Composite',
+          insight: state.mode === 'd'
+            ? `Every term a×b gives 1/${n}ˢ and contributes 1, so summing over all pairs counts divisors: d(${n}) = ${total}.`
+            : `Every term a×b produces a/${n}ˢ and contributes a. Since a runs over all divisors of ${n}, the sum equals σ(${n}) = ${total}.`
+        };
+      }
+
+      function updateInsightText() {
+        const def = activeDef();
+        const pairs = getFactorPairs(state.n);
+        if (def === 'fn_d') {
+          const divs = pairs.map(p => p.r);
+          insightText.textContent = `d(n) = Σ_{k|n} 1 counts all positive divisors of n. For n = ${state.n}: divisors {${divs.join(', ')}} give d(${state.n}) = ${divs.length}.`;
+          return;
+        }
+        if (def === 'fn_sigma') {
+          const divs = pairs.map(p => p.r);
+          const sum = divs.reduce((a, b) => a + b, 0);
+          insightText.textContent = `σ(n) = Σ_{k|n} k sums all positive divisors of n. For n = ${state.n}: σ(${state.n}) = ${divs.join(' + ')} = ${sum}.`;
+          return;
+        }
+        if (def === 'fn_phi') {
+          const cops = coprimesOf(state.n);
+          const preview = cops.length <= 8 ? `{${cops.join(', ')}}` : `{${cops.slice(0, 6).join(', ')}, …}`;
+          insightText.textContent = `Euler totient φ(n) counts 1 ≤ m ≤ n with gcd(m, n) = 1. For n = ${state.n}: coprimes ${preview} give φ(${state.n}) = ${cops.length}.`;
+          return;
+        }
+        if (def === 'fn_logz') {
+          const pp = primePowerInfo(state.n);
+          const detail = pp.isPrimePower
+            ? `Here ${state.n} = ${formatFactorization(pp.factors)} is a prime power, so its weight is ${logWeightStr(state.n)}.`
+            : `Here ${state.n} = ${formatFactorization(pp.factors)} is not a prime power, so its weight is 0.`;
+          insightText.textContent = `ln ζ(s) = Σ_p −ln(1−p⁻ˢ) = Σ_p Σ_{k≥1} (1/k)p⁻ᵏˢ isolates prime powers pᵏ with weight 1/k. ${detail}`;
+          return;
+        }
+        if (def && cfg().defNotes[def]) {
+          insightText.textContent = cfg().defNotes[def];
+          return;
+        }
+        const total = seriesCoeff(state.n);
+        insightText.textContent = classifyNumber(state.n, pairs, total).insight;
+      }
+
+      function syncDefSpotlight() {
+        const def = activeDef();
+        const activeFnDef = cfg().fnDefKey;
+        defCards.forEach(card => {
+          card.classList.toggle('active-def', card.dataset.def === def);
+        });
+        seriesRow.classList.toggle('series-highlight', def === 'dirichlet' || def === activeFnDef);
+        factorPanel.style.borderColor = (def === 'conv' || def === activeFnDef) ? 'var(--chart-1)' : '';
+        updateInsightText();
+      }
+
+      // Theme reader (safe with oklch / rgb / hex, plus standalone browser light/dark detection)
+      let theme = {};
+      function refreshTheme() {
+        const cs = getComputedStyle(document.documentElement);
+        const get = (name, fallback) => {
+          const v = cs.getPropertyValue(name).trim();
+          return v || fallback;
+        };
+        const isLight = document.documentElement.classList.contains('light')
+          || (!document.documentElement.classList.contains('dark')
+            && window.matchMedia
+            && window.matchMedia('(prefers-color-scheme: light)').matches);
+        theme = {
+          isLight,
+          fg: get('--foreground', isLight ? '#111827' : '#f3f4f6'),
+          muted: get('--muted-foreground', isLight ? '#6b7280' : '#9ca3af'),
+          border: get('--border', isLight ? '#d1d5db' : '#374151'),
+          card: get('--card', isLight ? '#ffffff' : '#111827'),
+          secondary: get('--secondary', isLight ? '#f3f4f6' : '#1f2937'),
+          primary: get('--primary', isLight ? '#2563eb' : '#60a5fa'),
+          accent: get('--chart-1', isLight ? '#2563eb' : '#60a5fa'),
+          phi: get('--chart-2', isLight ? '#d97706' : '#fbbf24'),
+          weight: get('--chart-3', isLight ? '#059669' : '#34d399'),
+          taylor: get('--chart-4', isLight ? '#9333ea' : '#c084fc'),
+        };
+      }
+
+      // Canvas layout geometry
+      let layout = { w: 400, h: 350, left: 26, top: 6, right: 56, bottom: 8, col0W: 54, row0H: 36, cellW: 54, cellH: 36 };
+      function computeLayout() {
+        const rect = canvasWrap.getBoundingClientRect();
+        const w = Math.max(280, rect.width);
+        const h = Math.max(260, rect.height);
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const G = state.gridSize;
+        const left = 26;
+        const right = 56;
+        const top = 6;
+        const bottom = 8;
+        const availW = w - left - right;
+        const availH = h - top - bottom;
+        const col0W = Math.max(46, availW / (G + 1.08));
+        const cellW = (availW - col0W) / G;
+        const row0H = availH / (G + 1);
+        const cellH = (availH - row0H) / G;
+
+        layout = { w, h, left, top, right, bottom, col0W, row0H, cellW, cellH };
+      }
+
+      function gridToPx(c, r) {
+        return {
+          x: layout.left + layout.col0W + (c - 0.5) * layout.cellW,
+          y: layout.top + layout.row0H + (r - 0.5) * layout.cellH,
+        };
+      }
+
+      function pxToCell(px, py) {
+        const gx = px - (layout.left + layout.col0W);
+        const gy = py - (layout.top + layout.row0H);
+        if (gx < 0 || gy < 0) return null;
+        const c = Math.floor(gx / layout.cellW) + 1;
+        const r = Math.floor(gy / layout.cellH) + 1;
+        if (r < 1 || r > state.gridSize || c < 1 || c > state.gridSize) return null;
+        return { r, c };
+      }
+
+      // Render fraction "num/denˢ" centered at (x, y)
+      function drawFracPow(x, y, num, den, fontSize, alpha, emphasize, numColor) {
+        const baseFont = `${emphasize ? '600 ' : ''}${fontSize}px Georgia, "Times New Roman", serif`;
+        const expFont = `italic ${emphasize ? '600 ' : ''}${Math.max(10, Math.round(fontSize * 0.76))}px Georgia, "Times New Roman", serif`;
+        const numStr = String(num);
+        const restStr = `/${den}`;
+
+        ctx.save();
+        ctx.font = baseFont;
+        const wNum = ctx.measureText(numStr).width;
+        const wRest = ctx.measureText(restStr).width;
+        ctx.font = expFont;
+        const wS = ctx.measureText('s').width;
+        const totalW = wNum + wRest + wS + 0.5;
+        let curX = x - totalW / 2;
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = alpha;
+
+        ctx.font = baseFont;
+        ctx.fillStyle = numColor || theme.fg;
+        ctx.fillText(numStr, curX, y + 1);
+        curX += wNum;
+
+        ctx.fillStyle = theme.fg;
+        ctx.fillText(restStr, curX, y + 1);
+        curX += wRest;
+
+        ctx.font = expFont;
+        ctx.fillStyle = emphasize ? theme.accent : theme.fg;
+        ctx.fillText('s', curX + 0.5, y - fontSize * 0.3);
+        ctx.restore();
+      }
+
+      // Draw axis label: "ζ(s)", "ζ(s−1)", or "D_φ(s)"
+      function drawAxisZeta(x, y, text, vertical, spotlight) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (vertical) ctx.rotate(-Math.PI / 2);
+        const fs = 15;
+        const baseFont = `400 italic ${fs}px Georgia, "Times New Roman", serif`;
+        ctx.font = baseFont;
+        const parts = text === 'ζ(s−1)'
+          ? ['ζ(', 's', '−1)']
+          : text === 'D_φ(s)'
+            ? ['Dφ(', 's', ')']
+            : ['ζ(', 's', ')'];
+        const widths = parts.map(p => ctx.measureText(p).width);
+        const total = widths.reduce((a, b) => a + b, 0);
+        let cur = -total / 2;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        parts.forEach((p, idx) => {
+          const isS = idx === 1;
+          const isDPhi = text === 'D_φ(s)' && idx === 0;
+          ctx.fillStyle = isS ? theme.accent : (isDPhi ? theme.phi : (spotlight ? theme.accent : theme.fg));
+          ctx.globalAlpha = isS || isDPhi || spotlight ? 1 : 0.85;
+          ctx.fillText(p, cur, 0);
+          cur += widths[idx];
+        });
+        ctx.restore();
+      }
+
+      // Draw a graceful horizontal curly underbrace (╰──┬──╯) — clearly grouping, never a division bar
+      function drawCurlyBrace(x0, x1, y, depth, color, alpha) {
+        const cx = (x0 + x1) / 2;
+        const half = Math.max(6, (x1 - x0) / 2);
+        const r = Math.min(depth * 0.65, half * 0.45);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.25;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.moveTo(x0, y);
+        ctx.quadraticCurveTo(x0, y + r, x0 + r, y + r);
+        ctx.lineTo(cx - r, y + r);
+        ctx.quadraticCurveTo(cx, y + r, cx, y + depth);
+        ctx.quadraticCurveTo(cx, y + r, cx + r, y + r);
+        ctx.lineTo(x1 - r, y + r);
+        ctx.quadraticCurveTo(x1, y + r, x1, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw a clean rounded integer tile centered at (x, y)
+      function drawIntTile(x, y, tw, th, label, color, isHighlighted, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = isHighlighted ? color : theme.secondary;
+        ctx.globalAlpha = alpha * (isHighlighted ? (theme.isLight ? 0.16 : 0.24) : (theme.isLight ? 0.85 : 0.75));
+        ctx.beginPath();
+        ctx.roundRect(x - tw / 2, y - th / 2, tw, th, 5);
+        ctx.fill();
+
+        ctx.strokeStyle = isHighlighted ? color : theme.border;
+        ctx.lineWidth = isHighlighted ? 1.5 : 1;
+        ctx.globalAlpha = alpha * (isHighlighted ? 0.95 : 0.75);
+        ctx.stroke();
+
+        ctx.font = `600 ${tw <= 22 ? 12 : 14}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = isHighlighted ? color : theme.fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = alpha;
+        ctx.fillText(String(label), x, y + 0.5);
+        ctx.restore();
+      }
+
+      // Build top Dirichlet series bar UI
+      function renderSeriesBar(liveValue = null) {
+        seriesTitle.innerHTML = cfg().seriesTitleHtml;
+        seriesFnLabel.innerHTML = cfg().fnLabelHtml;
+        cellRuleBadge.innerHTML = cfg().ruleHtml;
+        seriesFnLabel.title = cfg().fnDefShort;
+        panelFnReadout.title = cfg().fnDefShort;
+
+        const items = [];
+        for (let m = 1; m <= BASE_SERIES_MAX; m++) items.push(m);
+        const extraN = state.n > BASE_SERIES_MAX ? state.n : null;
+
+        seriesBar.innerHTML = '';
+
+        const makeTermEl = (m) => {
+          const val = seriesCoeff(m);
+          const isActive = m === state.n;
+          const isPast = m < state.n;
+          const displayNum = isActive && liveValue !== null ? liveValue : val;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.n = String(m);
+          btn.className = [
+            'group relative flex flex-col items-center justify-center px-2 py-0.5 rounded-md transition cursor-pointer math-serif shrink-0',
+            isActive
+              ? 'bg-[var(--secondary)] ring-1 ring-[var(--chart-1)]'
+              : 'hover:bg-[var(--secondary)]',
+          ].join(' ');
+
+          const isLogZero = state.mode === 'logz' && val === '0';
+          const opacityClass = isActive
+            ? 'opacity-100'
+            : state.mode === 'logz'
+              ? (isLogZero ? 'opacity-30 hover:opacity-75' : 'opacity-90')
+              : (isPhiBuckets() || isPast)
+                ? 'opacity-90'
+                : 'opacity-40 hover:opacity-80';
+
+          const numColor = isActive
+            ? (state.mode === 'sigma' ? 'text-[var(--chart-3)]' : (isPhiGrid() || isPhiBuckets()) ? 'text-[var(--chart-2)]' : state.mode === 'logz' ? (isLogZero ? 'text-[var(--muted-foreground)]' : 'text-[var(--chart-4)]') : 'text-[var(--chart-1)]')
+            : (state.mode === 'logz' && !isLogZero && val !== '1' ? 'text-[var(--chart-4)]' : 'text-[var(--foreground)]');
+
+          btn.innerHTML = `
+            <span class="text-base font-semibold tabular-nums leading-tight ${opacityClass} ${numColor}">${displayNum}</span>
+            <span class="w-7 h-px my-0.5 ${isActive ? 'bg-[var(--chart-1)]' : 'bg-[var(--border)]'}"></span>
+            <span class="text-sm leading-tight ${opacityClass} text-[var(--foreground)]">${m}<sup class="italic text-[var(--chart-1)]">s</sup></span>
+          `;
+          btn.title = state.mode === 'logz'
+            ? `Jump to n = ${m} (${formatFactorization(factorize(m))}, ln ζ(s) coeff = ${val})`
+            : isPhiGrid()
+              ? `Jump to n = ${m} (Σ_{k|${m}} φ(k) = ${m} ⇒ ${m}/${m}ˢ = 1/${m}ˢ⁻¹)`
+              : `Jump to n = ${m} (${cfg().fnSymbol}(${m}) = ${val})`;
+          btn.addEventListener('click', () => {
+            stopPlaying();
+            setN(m, { replay: state.mode !== 'logz' });
+          });
+          return btn;
+        };
+
+        items.forEach((k) => {
+          seriesBar.appendChild(makeTermEl(k));
+          const plus = document.createElement('span');
+          plus.className = 'text-sm text-[var(--muted-foreground)] px-0.5 select-none opacity-60';
+          plus.textContent = '+';
+          seriesBar.appendChild(plus);
+        });
+
+        if (extraN) {
+          const dots = document.createElement('span');
+          dots.className = 'text-sm text-[var(--muted-foreground)] px-0.5';
+          dots.textContent = '… +';
+          seriesBar.appendChild(dots);
+          seriesBar.appendChild(makeTermEl(extraN));
+          const tail = document.createElement('span');
+          tail.className = 'text-sm text-[var(--muted-foreground)] pl-1';
+          tail.textContent = '+ …';
+          seriesBar.appendChild(tail);
+        } else {
+          const tail = document.createElement('span');
+          tail.className = 'text-sm text-[var(--muted-foreground)] pl-0.5';
+          tail.textContent = '…';
+          seriesBar.appendChild(tail);
+        }
+      }
+
+      // Render right-side breakdown panel (adapts for D_f·ζ grids, Σφ(k)=n buckets, and ln ζ)
+      function renderFactorPanel() {
+        const n = state.n;
+        const pairs = getFactorPairs(n);
+        const total = seriesCoeff(n);
+        const phiGrid = isPhiGrid();
+        const phiBuckets = isPhiBuckets();
+        const isLog = state.mode === 'logz';
+
+        panelHeaderLeft.innerHTML = (phiBuckets || isLog)
+          ? `<span class="italic">n</span> = <span class="text-[var(--chart-1)]">${n}</span>`
+          : `<span class="italic">ab</span> = <span class="text-[var(--chart-1)]">${n}</span>`;
+
+        panelFnExpr.innerHTML = phiGrid
+          ? `&Sigma;<sub class="italic">k|${n}</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k)`
+          : `<span class="italic font-semibold ${cfg().fnColor}">${cfg().fnSymbol}</span>(${n})`;
+        panelVal.textContent = String(total);
+        panelVal.className = isLog
+          ? (total === '0' ? 'text-[var(--muted-foreground)] tabular-nums' : 'text-[var(--chart-4)] tabular-nums')
+          : (phiGrid || phiBuckets)
+            ? 'text-[var(--chart-2)] tabular-nums'
+            : state.mode === 'sigma'
+              ? 'text-[var(--chart-3)] tabular-nums'
+              : 'text-[var(--chart-1)] tabular-nums';
+        panelSubLabel.innerHTML = cfg().subLabelHtml;
+        updateInsightText();
+
+        const sliderCap = cfg().sliderMax;
+        nSlider.max = String(sliderCap);
+        nSlider.value = String(Math.min(sliderCap, n));
+        nSliderVal.textContent = String(n);
+
+        // Toggle controls visibility (hide rule badge when ln ζ morph buttons occupy that slot)
+        cellRuleBadge.classList.toggle('hidden', isLog);
+        logPhaseWrap.classList.toggle('hidden', !isLog);
+        if (!state.playing) {
+          playLabel.textContent = isLog ? 'Play Morph' : phiBuckets ? 'Play 1→12' : 'Play 1→8';
+        }
+
+        factorList.innerHTML = '';
+
+        if (isLog) {
+          colHeaderLeft.innerHTML = 'Power <span class="italic text-[var(--chart-3)]">p</span><sup>k</sup>';
+          const pp = primePowerInfo(n);
+          const examples = {
+            1: '2, 3, 5, 7…',
+            2: '4, 9, 25…',
+            3: '8, 27…',
+            4: '16, 81…',
+            5: '32…',
+          };
+          for (let k = 1; k <= 5; k++) {
+            const isMatch = pp.isPrimePower && pp.k === k;
+            const wLabel = k === 1 ? '1' : `1/${k}`;
+            const row = document.createElement('div');
+            row.dataset.logK = String(k);
+            row.className = 'logk-row flex items-center justify-between px-1.5 py-0.5 rounded-md text-sm leading-snug transition cursor-pointer border border-transparent hover:bg-[var(--secondary)]';
+            if (isMatch) {
+              row.style.borderColor = 'var(--chart-4)';
+              row.style.backgroundColor = 'var(--secondary)';
+            }
+            row.innerHTML = `
+              <div class="flex items-center gap-1.5 math-serif">
+                <span class="font-semibold w-9 ${isMatch ? 'text-[var(--chart-4)]' : 'text-[var(--foreground)]'}">p<sup>${k}</sup></span>
+                <span class="text-[var(--muted-foreground)]">${examples[k]}</span>
+              </div>
+              <span class="font-mono text-sm font-semibold ${k === 1 ? 'text-[var(--chart-1)]' : 'text-[var(--chart-4)]'}">${wLabel}</span>
+            `;
+            row.addEventListener('mouseenter', () => {
+              state.hoveredLogK = k;
+              syncLogKRows();
+            });
+            row.addEventListener('mouseleave', () => {
+              state.hoveredLogK = -1;
+              syncLogKRows();
+            });
+            row.addEventListener('click', () => {
+              stopPlaying();
+              setN(Math.pow(2, k), { replay: false });
+            });
+            factorList.appendChild(row);
+          }
+
+          const fStr = formatFactorization(pp.factors);
+          const altN = pp.isPrimePower ? 6 : 8;
+          const altLabel = pp.isPrimePower ? 'try 6 (0)' : 'try 8 (⅓)';
+          const resultHtml = pp.isPrimePower
+            ? `<span class="text-[var(--chart-4)] font-semibold">${logWeightStr(n)}</span>/${n}<sup class="italic text-[var(--chart-1)]">s</sup>`
+            : `<span class="text-[var(--muted-foreground)] font-semibold">0</span> <span class="text-[var(--muted-foreground)]">(no &times;)</span>`;
+          sumStrip.innerHTML = `<div class="flex items-center justify-between gap-1"><span>${n}=${fStr} &rarr; ${resultHtml}</span><button id="quickCompareBtn" type="button" class="px-2 py-0.5 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer">${altLabel}</button></div>`;
+          const qBtn = document.getElementById('quickCompareBtn');
+          if (qBtn) {
+            qBtn.addEventListener('click', () => {
+              stopPlaying();
+              setN(altN, { replay: false });
+            });
+          }
+        } else if (phiBuckets) {
+          colHeaderLeft.innerHTML = 'Bucket <span class="italic">k</span> | <span class="italic">n</span>';
+          const divs = pairs.map(p => p.r);
+          divs.forEach((k) => {
+            const cops = coprimesOf(k);
+            const phiK = cops.length;
+            const isMain = k === n;
+            const setPreview = cops.length <= 4
+              ? `{${cops.join(', ')}}`
+              : `{${cops.slice(0, 3).join(', ')}, …}`;
+
+            const row = document.createElement('div');
+            row.dataset.bucketD = String(k);
+            row.className = 'bucket-row flex items-center justify-between px-1.5 py-0.5 rounded-md text-sm leading-snug transition cursor-pointer border border-transparent hover:bg-[var(--secondary)]';
+
+            row.innerHTML = `
+              <div class="flex items-center gap-1.5 math-serif">
+                <span class="font-semibold w-10 ${isMain ? 'text-[var(--chart-2)]' : 'text-[var(--foreground)]'}">k=${k}</span>
+                <span class="text-[var(--muted-foreground)]">${setPreview}</span>
+              </div>
+              <span class="font-mono text-sm font-semibold ${isMain ? 'text-[var(--chart-2)]' : 'text-[var(--chart-1)]'}">+${phiK}</span>
+            `;
+
+            row.addEventListener('mouseenter', () => {
+              state.hoveredBucketD = k;
+              syncPhiBucketRows();
+            });
+            row.addEventListener('mouseleave', () => {
+              state.hoveredBucketD = -1;
+              syncPhiBucketRows();
+            });
+            row.addEventListener('click', () => {
+              stopPlaying();
+              setN(k, { replay: false });
+            });
+            factorList.appendChild(row);
+          });
+
+          const phiTerms = divs.map(k => {
+            const c = k === n ? 'text-[var(--chart-2)] font-semibold' : 'text-[var(--chart-1)] font-semibold';
+            return `<span class="${c}">${eulerPhi(k)}</span>`;
+          }).join('<span class="text-[var(--muted-foreground)]">+</span>');
+          sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]">&Sigma;<sub class="italic">k|${n}</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k) = </span>${phiTerms} <span class="text-[var(--muted-foreground)]">=</span> <span class="font-semibold">${n}</span>`;
+        } else {
+          colHeaderLeft.innerHTML = state.mode === 'sigma'
+            ? 'Pair <span class="italic text-[var(--chart-3)] font-semibold">a</span> &times; <span class="italic">b</span>'
+            : phiGrid
+              ? 'Pair <span class="italic text-[var(--chart-2)] font-semibold">a</span> &times; <span class="italic">b</span>'
+              : 'Pair <span class="italic">a</span> &times; <span class="italic">b</span>';
+
+          pairs.forEach((p, idx) => {
+            const inGrid = p.r <= state.gridSize && p.c <= state.gridSize;
+            const key = `${p.r},${p.c}`;
+            const weight = cfg().cellNum(p.r, p.c);
+
+            const row = document.createElement('div');
+            row.dataset.key = key;
+            row.dataset.inGrid = inGrid ? '1' : '0';
+            row.className = [
+              'factor-row flex items-center justify-between px-1.5 py-0.5 rounded-md text-sm leading-snug transition cursor-pointer border border-transparent hover:bg-[var(--secondary)]',
+              inGrid ? 'opacity-30' : 'opacity-80',
+            ].join(' ');
+
+            const lead = idx === 0
+              ? `<span class="math-serif font-semibold text-[var(--chart-1)] w-8 inline-block text-right">${n}=</span>`
+              : `<span class="w-8 inline-block"></span>`;
+
+            const aDisplay = state.mode === 'sigma'
+              ? `<span class="underline underline-offset-2 decoration-[var(--chart-3)] text-[var(--chart-3)] font-semibold">${p.r}</span>`
+              : phiGrid
+                ? `<span class="underline underline-offset-2 decoration-[var(--chart-2)] text-[var(--chart-2)] font-semibold">${p.r}</span>`
+                : `<span>${p.r}</span>`;
+
+            const bDisplay = `<span>${p.c}</span>`;
+
+            const cellTag = `<span class="math-serif text-sm text-[var(--muted-foreground)]">${weight}/${n}<sup class="italic">s</sup></span>`;
+            const addColor = state.mode === 'sigma'
+              ? 'text-[var(--chart-3)] font-semibold'
+              : phiGrid
+                ? 'text-[var(--chart-2)] font-semibold'
+                : 'text-[var(--chart-1)] font-semibold';
+            const addTag = inGrid
+              ? `<span class="font-mono text-sm ${addColor}">+${weight}</span>`
+              : `<span class="font-mono text-sm text-[var(--muted-foreground)] opacity-80">+${weight}</span>`;
+
+            row.innerHTML = `
+              <div class="flex items-center gap-1 math-serif text-base leading-tight">
+                ${lead}
+                <span class="tabular-nums font-medium">${aDisplay} &times; ${bDisplay}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${cellTag}
+                ${addTag}
+              </div>
+            `;
+
+            row.addEventListener('mouseenter', () => {
+              state.hoveredFactorIdx = idx;
+              syncFactorRowStyles(state.lastHitSet, true);
+            });
+            row.addEventListener('mouseleave', () => {
+              state.hoveredFactorIdx = -1;
+              syncFactorRowStyles(state.lastHitSet, true);
+            });
+            row.addEventListener('click', () => {
+              if (!inGrid && n <= 8 && state.gridSize < 8) {
+                setGridSize(8);
+              } else {
+                state.sparks.push({ r: p.r, c: p.c, born: performance.now(), duration: 600 });
+              }
+            });
+            factorList.appendChild(row);
+          });
+
+          updateSumStrip(new Set(), false);
+        }
+
+        // Update toggle button styles
+        logPhaseBtns.forEach(btn => {
+          const ph = Number(btn.dataset.logPhase);
+          btn.className = ph === state.logPhase
+            ? 'log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer'
+            : 'log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer';
+        });
+
+        const modeRing = {
+          d: 'ring-[var(--chart-1)]',
+          sigma: 'ring-[var(--chart-3)]',
+          phi_grid: 'ring-[var(--chart-2)]',
+          phi_buckets: 'ring-[var(--chart-2)]',
+          logz: 'ring-[var(--chart-4)]',
+        };
+        modeBtns.forEach(btn => {
+          const m = btn.dataset.mode;
+          const active = m === state.mode;
+          const isDefCardTab = m === 'phi_buckets';
+          if (active) {
+            btn.className = isDefCardTab
+              ? `mode-btn min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--chart-2)] bg-[var(--secondary)] text-[var(--foreground)] ring-1 ${modeRing[m]} transition cursor-pointer text-sm`
+              : `mode-btn px-2.5 py-0.5 rounded text-sm font-medium bg-[var(--secondary)] text-[var(--foreground)] ring-1 ${modeRing[m]} transition cursor-pointer math-serif whitespace-nowrap`;
+          } else {
+            btn.className = isDefCardTab
+              ? 'mode-btn min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--chart-2)] hover:bg-[var(--secondary)] transition cursor-pointer text-sm'
+              : 'mode-btn px-2.5 py-0.5 rounded text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer math-serif whitespace-nowrap';
+          }
+        });
+      }
+
+      function syncLogKRows() {
+        const rows = factorList.querySelectorAll('.logk-row');
+        const pp = primePowerInfo(state.n);
+        const activeK = state.hoveredLogK > 0
+          ? state.hoveredLogK
+          : (state.hoveredLogCell && state.hoveredLogCell.k > 0)
+            ? state.hoveredLogCell.k
+            : (pp.isPrimePower ? pp.k : -1);
+        rows.forEach(row => {
+          const k = Number(row.dataset.logK);
+          if (k === activeK) {
+            row.style.borderColor = k === 1 ? 'var(--chart-1)' : 'var(--chart-4)';
+            row.style.backgroundColor = 'var(--secondary)';
+          } else {
+            row.style.borderColor = 'transparent';
+            row.style.backgroundColor = '';
+          }
+        });
+      }
+
+      function syncPhiBucketRows() {
+        const rows = factorList.querySelectorAll('.bucket-row');
+        const activeD = state.hoveredBucketD >= 0
+          ? state.hoveredBucketD
+          : (state.hoveredFracIdx >= 0 && state.fracHitBoxes[state.hoveredFracIdx])
+            ? state.fracHitBoxes[state.hoveredFracIdx].redDen
+            : -1;
+        rows.forEach(row => {
+          const d = Number(row.dataset.bucketD);
+          if (d === activeD) {
+            row.style.borderColor = d === state.n ? 'var(--chart-2)' : 'var(--chart-1)';
+            row.style.backgroundColor = 'var(--secondary)';
+          } else {
+            row.style.borderColor = 'transparent';
+            row.style.backgroundColor = '';
+          }
+        });
+      }
+
+      function updateSumStrip(hitSet, traceDone) {
+        if (isPhiBuckets() || state.mode === 'logz') return;
+        const pairs = getFactorPairs(state.n);
+        const total = seriesCoeff(state.n);
+        const phiGrid = isPhiGrid();
+        const termsHtml = pairs.map((p) => {
+          const w = cfg().cellNum(p.r, p.c);
+          const inGrid = p.r <= state.gridSize && p.c <= state.gridSize;
+          const lit = !inGrid || traceDone || hitSet.has(`${p.r},${p.c}`);
+          const color = state.mode === 'sigma'
+            ? 'text-[var(--chart-3)]'
+            : phiGrid
+              ? 'text-[var(--chart-2)]'
+              : 'text-[var(--chart-1)]';
+          return `<span class="${lit ? `${color} font-semibold` : 'opacity-30'}">${w}</span>`;
+        }).join('<span class="text-[var(--muted-foreground)]">+</span>');
+
+        if (phiGrid) {
+          sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]">&Sigma;<sub class="italic">k|${state.n}</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k) = </span>${termsHtml} <span class="text-[var(--muted-foreground)]">=</span> <span class="font-semibold">${total}</span> <span class="text-[var(--muted-foreground)]">(&rArr; 1/${state.n}<sup class="italic text-[var(--chart-1)]">s&minus;1</sup>)</span>`;
+        } else {
+          sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]"><span class="italic font-semibold ${cfg().fnColor}">${cfg().fnSymbol}</span>(${state.n}) = </span>${termsHtml} <span class="text-[var(--muted-foreground)]">=</span> <span class="font-semibold">${total}</span>`;
+        }
+      }
+
+      function syncFactorRowStyles(hitSet, traceDone) {
+        if (state.mode === 'logz') {
+          syncLogKRows();
+          return;
+        }
+        if (isPhiBuckets()) {
+          syncPhiBucketRows();
+          return;
+        }
+        const rows = factorList.querySelectorAll('.factor-row');
+        const pairs = getFactorPairs(state.n);
+        rows.forEach((row, idx) => {
+          const p = pairs[idx];
+          if (!p) return;
+          const key = `${p.r},${p.c}`;
+          const inGrid = row.dataset.inGrid === '1';
+          const revealed = !inGrid || traceDone || hitSet.has(key);
+          const isHovered = state.hoveredFactorIdx === idx ||
+            (state.hoveredCell && state.hoveredCell.r === p.r && state.hoveredCell.c === p.c);
+
+          row.style.opacity = revealed ? '1' : '0.32';
+          if (isHovered) {
+            row.style.borderColor = 'var(--chart-1)';
+            row.style.backgroundColor = 'var(--secondary)';
+          } else {
+            row.style.borderColor = 'transparent';
+            row.style.backgroundColor = '';
+          }
+        });
+        updateSumStrip(hitSet, traceDone);
+      }
+
+      // Chapter 4 Euler Product -> ln ζ(s) morph playback
+      function clearLogTimers() {
+        state.logTimers.forEach(t => clearTimeout(t));
+        state.logTimers = [];
+      }
+
+      function setLogPhase(phase) {
+        state.logPhase = phase;
+        logPhaseBtns.forEach(btn => {
+          const ph = Number(btn.dataset.logPhase);
+          btn.className = ph === state.logPhase
+            ? 'log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition cursor-pointer'
+            : 'log-phase-btn px-2.5 py-0.5 rounded text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer';
+        });
+        updateInsightText();
+      }
+
+      function playLogMorph() {
+        clearLogTimers();
+        state.playing = true;
+        playIcon.textContent = '❚❚';
+        playLabel.textContent = 'Pause';
+        state.logLnT = 0;
+        state.logExpT = 0;
+        setLogPhase(0);
+        state.logTimers.push(setTimeout(() => {
+          if (!state.playing) return;
+          setLogPhase(1);
+        }, 950));
+        state.logTimers.push(setTimeout(() => {
+          if (!state.playing) return;
+          setLogPhase(2);
+        }, 2050));
+        state.logTimers.push(setTimeout(() => {
+          stopPlaying();
+        }, 3200));
+      }
+
+      function setMode(newMode) {
+        if (!MODES[newMode] || newMode === state.mode) return;
+        stopPlaying();
+        state.lastNByMode[state.mode] = state.n;
+        state.mode = newMode;
+        state.hoveredCell = null;
+        state.hoveredFracIdx = -1;
+        state.hoveredBucketD = -1;
+        state.hoveredLogCell = null;
+        state.hoveredLogK = -1;
+        hoverTip.style.opacity = '0';
+        const restoredN = state.lastNByMode[newMode] || (newMode === 'phi_buckets' ? 12 : newMode === 'logz' ? 8 : 6);
+        syncDefSpotlight();
+        setN(restoredN, { replay: true });
+      }
+
+      function setN(newN, opts = {}) {
+        const maxAllowed = isPhiBuckets() ? 12 : state.mode === 'logz' ? 243 : 64;
+        const target = Math.max(1, Math.min(maxAllowed, newN));
+        if (state.mode === 'd' || state.mode === 'sigma' || isPhiGrid()) {
+          state.gridSize = target > 6 ? 8 : 6;
+        }
+        state.morphFromN = state.n;
+        state.prevN = state.n;
+        state.n = target;
+        state.lastNByMode[state.mode] = target;
+
+        if (state.mode === 'logz') {
+          clearLogTimers();
+          renderSeriesBar(logWeightStr(target));
+          renderFactorPanel();
+          if (opts.replay) {
+            playLogMorph();
+          } else {
+            state.logLnT = state.logPhase >= 1 ? 1 : 0;
+            state.logExpT = state.logPhase >= 2 ? 1 : 0;
+          }
+          return;
+        }
+
+        if (isPhiBuckets()) {
+          state.phiPopStart = performance.now();
+          renderSeriesBar(eulerPhi(target));
+          renderFactorPanel();
+          return;
+        }
+
+        state.isMorphing = !opts.replay && state.morphFromN !== target;
+        state.morphStart = performance.now();
+        state.traceStart = performance.now() + (state.isMorphing ? 180 : 0);
+        state.lastHitSet = new Set();
+        state.revealedTotal = -1;
+
+        renderSeriesBar(0);
+        renderFactorPanel();
+      }
+
+      function setGridSize(size) {
+        state.gridSize = size;
+        computeLayout();
+        renderFactorPanel();
+        syncFactorRowStyles(state.lastHitSet, true);
+      }
+
+      function stopPlaying() {
+        state.playing = false;
+        if (state.playTimer) {
+          clearTimeout(state.playTimer);
+          state.playTimer = null;
+        }
+        clearLogTimers();
+        playIcon.textContent = '▶';
+        playLabel.textContent = state.mode === 'logz' ? 'Play Morph' : isPhiBuckets() ? 'Play 1→12' : 'Play 1→8';
+      }
+
+      function scheduleNextStep() {
+        if (!state.playing) return;
+        const limit = isPhiBuckets() ? 12 : BASE_SERIES_MAX;
+        const delay = isPhiBuckets() ? 1150 : 1850;
+        state.playTimer = setTimeout(() => {
+          if (!state.playing) return;
+          if (state.n >= limit) {
+            stopPlaying();
+            return;
+          }
+          setN(state.n + 1, { replay: false });
+          scheduleNextStep();
+        }, delay);
+      }
+
+      function togglePlay() {
+        if (state.playing) {
+          stopPlaying();
+          return;
+        }
+        if (state.mode === 'logz') {
+          playLogMorph();
+          return;
+        }
+        state.playing = true;
+        playIcon.textContent = '❚❚';
+        playLabel.textContent = 'Pause';
+        const limit = isPhiBuckets() ? 12 : BASE_SERIES_MAX;
+        if (!state.hasPlayedOnce || state.n >= limit || state.n > limit) {
+          state.hasPlayedOnce = true;
+          if (!isPhiBuckets()) setGridSize(6);
+          setN(1, { replay: true });
+        } else {
+          setN(state.n, { replay: true });
+        }
+        scheduleNextStep();
+      }
+
+      function getHyperbolaPoints(val, G, maxProgress = 1) {
+        const rMin = Math.max(0.5, val / (G + 0.5));
+        const rMax = Math.min(G + 0.5, val / 0.5);
+        if (rMin >= rMax) return [];
+        const steps = 90;
+        const pts = [];
+        const endIdx = Math.max(1, Math.round(steps * maxProgress));
+        for (let i = 0; i <= endIdx; i++) {
+          const t = i / steps;
+          const r = rMin * Math.pow(rMax / rMin, t);
+          const c = val / r;
+          const p = gridToPx(c, r);
+          pts.push({ x: p.x, y: p.y, c, r, t });
+        }
+        return pts;
+      }
+
+      function easeOutCubic(t) {
+        return 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+      }
+
+      function easeInOutCubic(t) {
+        const x = Math.max(0, Math.min(1, t));
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      // =====================================================
+      // STANDALONE CANVAS: Euler Totient Divisor Buckets (Bucket by k)
+      // =====================================================
+      function drawPhiScene(now) {
+        const { w, h } = layout;
+        const n = state.n;
+        const def = activeDef();
+        const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+        const popT = easeOutCubic(Math.min(1, (now - state.phiPopStart) / 360));
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Top title equation: Σ_{k|n} φ(k) = n
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = '600 19px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = (def === 'conv' || def === 'fn_phi') ? theme.accent : theme.fg;
+        ctx.fillText('Σ', 16, 22);
+        ctx.font = 'italic 12px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = theme.muted;
+        ctx.fillText(`k|${n}`, 14, 37);
+
+        ctx.font = 'italic 18px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = def === 'fn_phi' ? theme.phi : theme.fg;
+        ctx.fillText(`φ(k) = ${n}`, 36, 23);
+
+        ctx.font = '13px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = 'right';
+        ctx.fillText(`Divisor buckets k | ${n} · each holds φ(k) coprimes`, w - 14, 22);
+        ctx.restore();
+
+        // 2. Build integer items & divisor bucket layout
+        const items = [];
+        const bucketMap = new Map();
+        for (let k = 1; k <= n; k++) {
+          const g = gcd(k, n);
+          const redNum = k / g;
+          const redDen = n / g;
+          const item = { k, n, g, redNum, redDen };
+          items.push(item);
+          if (!bucketMap.has(redDen)) bucketMap.set(redDen, []);
+          bucketMap.get(redDen).push(item);
+        }
+
+        const sortedDivs = Array.from(bucketMap.keys()).sort((a, b) => a - b);
+        sortedDivs.forEach(d => {
+          bucketMap.get(d).sort((a, b) => a.redNum - b.redNum);
+        });
+
+        const padL = 10;
+        const groupUsableW = w - padL - 46;
+        const tileY = 108;
+
+        const numBuckets = sortedDivs.length;
+        const numGaps = Math.max(0, numBuckets - 1);
+        const gapW = n <= 8 ? 14 : 11;
+        const bucketPadX = n <= 8 ? 6 : 4;
+        const minBucketW = n <= 8 ? 58 : 48;
+
+        // Solve slotW accounting for minBucketW on 1-tile buckets so φ(k)=count pills never collide
+        let slotW = 36;
+        for (let iter = 0; iter < 6; iter++) {
+          let sumW = numGaps * gapW;
+          let flexTiles = 0;
+          sortedDivs.forEach(d => {
+            const cnt = bucketMap.get(d).length;
+            const natural = cnt * slotW + bucketPadX * 2;
+            if (natural <= minBucketW) {
+              sumW += minBucketW;
+            } else {
+              sumW += natural;
+              flexTiles += cnt;
+            }
+          });
+          if (sumW <= groupUsableW || flexTiles === 0) break;
+          slotW = Math.max(20, slotW - (sumW - groupUsableW) / flexTiles);
+        }
+
+        const rawWidths = sortedDivs.map(d => {
+          const cnt = bucketMap.get(d).length;
+          return Math.max(minBucketW, cnt * slotW + bucketPadX * 2);
+        });
+        const totalGroupW = rawWidths.reduce((a, b) => a + b, 0) + numGaps * gapW;
+        const scaleDown = totalGroupW > groupUsableW ? (groupUsableW - numGaps * gapW) / (totalGroupW - numGaps * gapW) : 1;
+        const bucketWidths = rawWidths.map(bw => bw * scaleDown);
+        const finalGroupW = bucketWidths.reduce((a, b) => a + b, 0) + numGaps * gapW;
+        const effSlotW = slotW * scaleDown;
+        const tileW = Math.min(31, Math.max(18, effSlotW - 3));
+        const tileH = 30;
+        const groupStartX = padL + Math.max(0, (groupUsableW - finalGroupW) / 2);
+
+        const bucketMeta = [];
+        let cursorX = groupStartX;
+        sortedDivs.forEach((d, bIdx) => {
+          const arr = bucketMap.get(d);
+          const x0 = cursorX;
+          const bw = bucketWidths[bIdx];
+          const innerStart = x0 + (bw - arr.length * effSlotW) / 2;
+          arr.forEach((item, idxInBucket) => {
+            item.gx = innerStart + (idxInBucket + 0.5) * effSlotW;
+          });
+          const x1 = x0 + bw;
+          bucketMeta.push({ d, count: arr.length, x0, x1, cx: (x0 + x1) / 2 });
+          cursorX = x1 + (bIdx < numGaps ? gapW : 0);
+        });
+
+        // Active hovered divisor bucket
+        const hoveredD = state.hoveredBucketD >= 0
+          ? state.hoveredBucketD
+          : (state.hoveredFracIdx >= 0 && state.fracHitBoxes[state.hoveredFracIdx])
+            ? state.fracHitBoxes[state.hoveredFracIdx].redDen
+            : (def === 'fn_phi' ? n : -1);
+
+        // 3. Draw rounded divisor bucket cards, curly underbraces & φ(k) = count badges
+        const boxTop = 64;
+        const boxH = 68;
+        const braceY = boxTop + boxH + 5;
+        const countY = braceY + 25;
+
+        bucketMeta.forEach((bm, idx) => {
+          const isMain = bm.d === n;
+          const isFocus = bm.d === hoveredD;
+          const bw = bm.x1 - bm.x0;
+          const bucketColor = isMain ? theme.phi : (isFocus ? theme.accent : theme.border);
+
+          ctx.save();
+          ctx.fillStyle = isMain ? theme.phi : (isFocus ? theme.accent : theme.secondary);
+          ctx.globalAlpha = (isMain || isFocus)
+            ? (theme.isLight ? 0.09 : 0.14) * popT
+            : (theme.isLight ? 0.45 : 0.35) * popT;
+          ctx.beginPath();
+          ctx.roundRect(bm.x0, boxTop, bw, boxH, 8);
+          ctx.fill();
+
+          ctx.strokeStyle = bucketColor;
+          ctx.lineWidth = (isMain || isFocus) ? 1.5 : 1;
+          ctx.globalAlpha = (isMain || isFocus ? 0.9 : 0.65) * popT;
+          ctx.stroke();
+
+          ctx.font = `600 12px ui-monospace, SFMono-Regular, monospace`;
+          ctx.fillStyle = isMain ? theme.phi : (isFocus ? theme.accent : theme.muted);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.globalAlpha = popT;
+          ctx.fillText(`k=${bm.d}`, bm.cx, boxTop + 13);
+          ctx.restore();
+
+          drawCurlyBrace(
+            bm.x0 + 2,
+            bm.x1 - 2,
+            braceY,
+            9,
+            isMain ? theme.phi : (isFocus ? theme.accent : theme.muted),
+            0.85 * popT
+          );
+
+          ctx.save();
+          const pillLabel = bw >= 62 ? `φ(${bm.d}) = ${bm.count}` : `φ(${bm.d})=${bm.count}`;
+          const pillFontSize = bw >= 54 ? 13 : 12;
+          ctx.font = `600 ${pillFontSize}px Georgia, "Times New Roman", serif`;
+          const textW = ctx.measureText(pillLabel).width;
+          const pillW = Math.min(bw + 4, Math.max(44, textW + 10));
+          const pillH = 24;
+          ctx.fillStyle = isMain ? theme.phi : (isFocus ? theme.accent : theme.secondary);
+          ctx.globalAlpha = (isMain || isFocus ? (theme.isLight ? 0.16 : 0.24) : 0.85) * popT;
+          ctx.beginPath();
+          ctx.roundRect(bm.cx - pillW / 2, countY - pillH / 2, pillW, pillH, 12);
+          ctx.fill();
+
+          ctx.strokeStyle = isMain ? theme.phi : (isFocus ? theme.accent : theme.border);
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.85 * popT;
+          ctx.stroke();
+
+          ctx.fillStyle = isMain ? theme.phi : (isFocus ? theme.accent : theme.fg);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.globalAlpha = popT;
+          ctx.fillText(pillLabel, bm.cx, countY + 0.5);
+
+          if (idx > 0) {
+            const plusX = (bucketMeta[idx - 1].x1 + bm.x0) / 2;
+            ctx.font = '600 13px Georgia, "Times New Roman", serif';
+            ctx.fillStyle = theme.muted;
+            ctx.fillText('+', plusX, countY + 0.5);
+          }
+          ctx.restore();
+        });
+
+        const lastB = bucketMeta[bucketMeta.length - 1];
+        if (lastB) {
+          ctx.save();
+          ctx.font = '600 16px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = theme.fg;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.globalAlpha = popT;
+          ctx.fillText(`= ${n}`, lastB.x1 + 7, countY + 0.5);
+          ctx.restore();
+        }
+
+        // 4. Draw each coprime integer tile inside its divisor bucket k
+        state.fracHitBoxes = [];
+        items.forEach((item, idx) => {
+          const x = item.gx;
+          const y = tileY + (1 - popT) * 6;
+
+          const isCoprime = item.g === 1;
+          const isHovered = state.hoveredFracIdx === idx;
+          const inFocusedBucket = hoveredD === item.redDen;
+
+          const color = isCoprime
+            ? theme.phi
+            : (isHovered || inFocusedBucket) ? theme.accent : theme.fg;
+          const alpha = (hoveredD >= 0 && !inFocusedBucket && !isHovered ? 0.32 : 0.98) * popT;
+          const highlighted = isCoprime || isHovered || inFocusedBucket;
+
+          drawIntTile(x, y, tileW, tileH, item.redNum, color, highlighted, alpha);
+
+          state.fracHitBoxes.push({
+            x, y, r: Math.max(14, tileW * 0.55),
+            ...item
+          });
+        });
+
+        // 5. Bottom Algebraic Bridge: (Σ_{n≥1} φ(n) n⁻ˢ)·ζ(s) = ζ(s−1) ⇒ Σ_{n≥1} φ(n) n⁻ˢ = ζ(s−1)/ζ(s)
+        const bridgeY = 204;
+        ctx.save();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.moveTo(16, bridgeY);
+        ctx.lineTo(w - 16, bridgeY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Helper to draw "prefix + Σ_{sub} + suffix" cleanly on canvas with real lowered subscript
+        const drawIndexedSumLine = (cx, cy, prefix, sub, suffix, font, subFont, color, align = 'center') => {
+          ctx.font = font;
+          const wPre = ctx.measureText(prefix).width;
+          const wSig = ctx.measureText('Σ').width;
+          const wSuf = ctx.measureText(suffix).width;
+          ctx.font = subFont;
+          const wSub = ctx.measureText(sub).width;
+          const total = wPre + wSig + wSub + 2 + wSuf;
+          let x = align === 'right' ? (cx - total) : (cx - total / 2);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = color;
+          ctx.font = font;
+          ctx.fillText(prefix, x, cy); x += wPre;
+          ctx.fillText('Σ', x, cy); x += wSig;
+          ctx.font = subFont;
+          ctx.fillText(sub, x, cy + 5.5); x += wSub + 2;
+          ctx.font = font;
+          ctx.fillText(suffix, x, cy);
+        };
+
+        // Line 1: Convolution form (with explicit n≥1 index)
+        ctx.save();
+        const zetaSpot = def === 'zeta' || def === 'conv';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = 0.92;
+        drawIndexedSumLine(
+          w / 2,
+          234,
+          '( ',
+          'n≥1',
+          'φ(n) n⁻ˢ ) · ζ(s)  =  ζ(s − 1)',
+          'italic 16px Georgia, "Times New Roman", serif',
+          'italic 11px Georgia, "Times New Roman", serif',
+          zetaSpot ? theme.accent : theme.muted,
+          'center'
+        );
+
+        // Arrow & Line 2: Highlighted Quotient Pill
+        const pillW = Math.min(w - 32, 336);
+        const pillX = (w - pillW) / 2;
+        const pillY = 260;
+        const pillH = 50;
+        ctx.fillStyle = theme.secondary;
+        ctx.globalAlpha = zetaSpot ? 0.95 : 0.72;
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 8);
+        ctx.fill();
+
+        ctx.strokeStyle = (def === 'zeta' || def === 'dirichlet') ? theme.accent : theme.border;
+        ctx.lineWidth = (def === 'zeta' || def === 'dirichlet') ? (1.5 + pulse * 0.5) : 1;
+        ctx.globalAlpha = 0.9;
+        ctx.stroke();
+
+        // Draw "Σ_{n≥1} φ(n) n⁻ˢ =" on left of pill, stacked ζ(s−1) / ζ(s) on right
+        ctx.globalAlpha = 1;
+        drawIndexedSumLine(
+          w / 2 + 28,
+          pillY + pillH / 2,
+          '',
+          'n≥1',
+          'φ(n) n⁻ˢ  =',
+          '600 16px Georgia, "Times New Roman", serif',
+          'italic 600 11px Georgia, "Times New Roman", serif',
+          theme.fg,
+          'right'
+        );
+
+        const qx = w / 2 + 72;
+        const qy = pillY + pillH / 2;
+        ctx.font = 'italic 600 15px Georgia, "Times New Roman", serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = theme.accent;
+        ctx.fillText('ζ(s − 1)', qx, qy - 10);
+        ctx.fillText('ζ(s)', qx, qy + 11);
+        ctx.strokeStyle = theme.fg;
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(qx - 30, qy);
+        ctx.lineTo(qx + 30, qy);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // =====================================================
+      // CHAPTERS 1 & 2 CANVAS: Hyperbola Multiplication Table
+      // =====================================================
+      function drawHyperbolaScene(now) {
+        const { w, h, left, top, col0W, row0H, cellW, cellH } = layout;
+        const G = state.gridSize;
+        const dataLeft = left + col0W;
+        const dataTop = top + row0H;
+        const dataW = G * cellW;
+        const dataH = G * cellH;
+        const fontSize = G <= 6 ? 16 : 14;
+        const def = activeDef();
+        const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+        const modeCfg = cfg();
+        const isSigma = state.mode === 'sigma';
+        const phiGrid = isPhiGrid();
+
+        ctx.clearRect(0, 0, w, h);
+
+        let displayN = state.n;
+        if (state.isMorphing) {
+          const mt = Math.min(1, (now - state.morphStart) / state.morphDuration);
+          displayN = state.morphFromN + (state.n - state.morphFromN) * easeOutCubic(mt);
+          if (mt >= 1) state.isMorphing = false;
+        }
+        const traceRaw = (now - state.traceStart) / state.traceDuration;
+        const traceProg = easeOutCubic(Math.max(0, Math.min(1, traceRaw)));
+        const traceDone = traceProg >= 0.99;
+
+        const pairs = getFactorPairs(state.n);
+        const visiblePairs = pairs.filter(p => p.r <= G && p.c <= G);
+        const rMin = Math.max(0.5, state.n / (G + 0.5));
+        const rMax = Math.min(G + 0.5, state.n / 0.5);
+        const cometR = rMin < rMax ? rMin * Math.pow(rMax / rMin, traceProg) : rMax;
+
+        const hitSet = new Set();
+        let hitChanged = false;
+        let runningTotal = 0;
+        visiblePairs.forEach(p => {
+          if (traceDone || p.r <= cometR + 0.08) {
+            const key = `${p.r},${p.c}`;
+            hitSet.add(key);
+            runningTotal += modeCfg.cellNum(p.r, p.c);
+            if (!state.lastHitSet.has(key)) {
+              state.lastHitSet.add(key);
+              state.sparks.push({ r: p.r, c: p.c, born: now, duration: 540 });
+              hitChanged = true;
+            }
+          }
+        });
+
+        const fullTotal = seriesCoeff(state.n);
+        const currentLiveVal = traceDone ? fullTotal : runningTotal;
+        if (currentLiveVal !== state.revealedTotal || hitChanged) {
+          state.revealedTotal = currentLiveVal;
+          const activeBtn = seriesBar.querySelector(`button[data-n="${state.n}"] span:first-child`);
+          if (activeBtn) activeBtn.textContent = String(currentLiveVal);
+          syncFactorRowStyles(hitSet, traceDone);
+        }
+
+        let focusCell = state.hoveredCell;
+        if (state.hoveredFactorIdx >= 0 && pairs[state.hoveredFactorIdx]) {
+          const fp = pairs[state.hoveredFactorIdx];
+          if (fp.r <= G && fp.c <= G) focusCell = { r: fp.r, c: fp.c };
+        }
+
+        // 0. Definition spotlight for Riemann Zeta axes
+        if (def === 'zeta') {
+          ctx.save();
+          ctx.fillStyle = theme.accent;
+          ctx.globalAlpha = (theme.isLight ? 0.10 : 0.14) + pulse * 0.06;
+          ctx.fillRect(dataLeft, top, dataW, row0H);
+          ctx.fillRect(left, dataTop, col0W, dataH);
+          ctx.restore();
+        }
+
+        // 1. Row/col spotlight & dashed multiplication beams for focused cell
+        if (focusCell) {
+          ctx.save();
+          ctx.fillStyle = theme.accent;
+          ctx.globalAlpha = theme.isLight ? 0.08 : 0.11;
+          ctx.fillRect(left, dataTop + (focusCell.r - 1) * cellH, col0W + dataW, cellH);
+          ctx.fillRect(dataLeft + (focusCell.c - 1) * cellW, top, cellW, row0H + dataH);
+
+          const targetPt = gridToPx(focusCell.c, focusCell.r);
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 1.2;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(left + col0W, targetPt.y);
+          ctx.lineTo(targetPt.x - cellW * 0.42, targetPt.y);
+          ctx.moveTo(targetPt.x, top + row0H);
+          ctx.lineTo(targetPt.x, targetPt.y - cellH * 0.4);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Grid lines
+        ctx.save();
+        ctx.strokeStyle = def === 'zeta' ? theme.accent : theme.border;
+        ctx.lineWidth = def === 'zeta' ? 1.4 : 1;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(left, dataTop);
+        ctx.lineTo(dataLeft + dataW, dataTop);
+        ctx.moveTo(dataLeft, top);
+        ctx.lineTo(dataLeft, dataTop + dataH);
+        ctx.stroke();
+
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.32;
+        for (let r = 1; r <= G; r++) {
+          const y = dataTop + r * cellH;
+          ctx.beginPath();
+          ctx.moveTo(left, y);
+          ctx.lineTo(dataLeft + dataW, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Corner × symbol and axis ζ labels
+        ctx.save();
+        ctx.font = `500 ${fontSize + 1}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('×', left + col0W / 2, top + row0H / 2);
+        ctx.restore();
+
+        drawAxisZeta(dataLeft + dataW + 28, top + row0H / 2, modeCfg.topAxisLabel, false, def === 'zeta');
+        drawAxisZeta(13, dataTop + dataH / 2, modeCfg.leftAxisLabel || 'ζ(s)', true, def === 'zeta' || (isSigma && def === 'fn_sigma') || (phiGrid && def === 'fn_phi'));
+
+        // 4. Row & column headers
+        const hitRows = new Set();
+        const hitCols = new Set();
+        visiblePairs.forEach(p => {
+          if (hitSet.has(`${p.r},${p.c}`)) {
+            hitRows.add(p.r);
+            hitCols.add(p.c);
+          }
+        });
+
+        for (let c = 1; c <= G; c++) {
+          const x = dataLeft + (c - 0.5) * cellW;
+          const y = top + row0H / 2;
+          const emph = def === 'zeta' || (focusCell && focusCell.c === c) || hitCols.has(c);
+          drawFracPow(x, y, modeCfg.topNum(c), c, fontSize, emph ? 1 : 0.78, emph, null);
+        }
+        for (let r = 1; r <= G; r++) {
+          const x = left + col0W / 2;
+          const y = dataTop + (r - 0.5) * cellH;
+          const emph = def === 'zeta' || (isSigma && def === 'fn_sigma') || (phiGrid && def === 'fn_phi') || (focusCell && focusCell.r === r) || hitRows.has(r);
+          drawFracPow(x, y, modeCfg.leftNum(r), r, fontSize, emph ? 1 : 0.78, emph, isSigma && emph ? theme.weight : phiGrid && emph ? theme.phi : null);
+        }
+
+        // 5. Ghost hyperbolas + Active glowing hyperbola ab = n
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(dataLeft, dataTop, dataW, dataH);
+        ctx.clip();
+
+        for (let prev = 1; prev < Math.min(state.n, 9); prev++) {
+          const gPts = getHyperbolaPoints(prev, G, 1);
+          if (gPts.length > 1) {
+            ctx.beginPath();
+            gPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+            ctx.strokeStyle = theme.accent;
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = theme.isLight ? 0.12 : 0.10;
+            ctx.stroke();
+          }
+        }
+
+        const spotlightHits = def === 'conv' || def === modeCfg.fnDefKey;
+        const hPts = getHyperbolaPoints(displayN, G, traceProg);
+        if (hPts.length > 1) {
+          const boost = spotlightHits ? 1.5 + pulse * 0.7 : 1;
+          ctx.beginPath();
+          hPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 6 * boost;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = theme.isLight ? 0.20 : 0.26;
+          ctx.stroke();
+
+          ctx.beginPath();
+          hPts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = spotlightHits ? 2.8 : 2.2;
+          ctx.globalAlpha = 0.98;
+          ctx.stroke();
+
+          if (traceProg > 0.01 && traceProg < 0.99) {
+            const head = hPts[hPts.length - 1];
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = theme.accent;
+            ctx.globalAlpha = 1;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, 9, 0, Math.PI * 2);
+            ctx.globalAlpha = 0.25;
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // 6. Data cells + Highlight boxes for matching cells
+        for (let r = 1; r <= G; r++) {
+          for (let c = 1; c <= G; c++) {
+            const prod = r * c;
+            const num = modeCfg.cellNum(r, c);
+            const cx = dataLeft + (c - 0.5) * cellW;
+            const cy = dataTop + (r - 0.5) * cellH;
+            const key = `${r},${c}`;
+            const isHit = prod === state.n && hitSet.has(key);
+            const isFocused = focusCell && focusCell.r === r && focusCell.c === c;
+
+            if (isHit) {
+              const padX = Math.max(2, cellW * 0.07);
+              const padY = Math.max(2, cellH * 0.1);
+              const bx = dataLeft + (c - 1) * cellW + padX;
+              const by = dataTop + (r - 1) * cellH + padY;
+              const bw = cellW - padX * 2;
+              const bh = cellH - padY * 2;
+
+              ctx.save();
+              ctx.fillStyle = theme.accent;
+              const hitAlpha = (isFocused || spotlightHits)
+                ? (theme.isLight ? 0.22 : 0.28)
+                : (theme.isLight ? 0.11 : 0.16);
+              ctx.globalAlpha = hitAlpha;
+              ctx.fillRect(bx, by, bw, bh);
+
+              ctx.strokeStyle = (isFocused || spotlightHits) ? theme.accent : theme.fg;
+              ctx.lineWidth = (isFocused || spotlightHits) ? 2 : 1.4;
+              ctx.globalAlpha = (isFocused || spotlightHits) ? 1 : 0.9;
+              ctx.strokeRect(bx, by, bw, bh);
+              ctx.restore();
+            } else if (isFocused) {
+              ctx.save();
+              ctx.strokeStyle = theme.muted;
+              ctx.lineWidth = 1;
+              ctx.globalAlpha = 0.55;
+              ctx.strokeRect(
+                dataLeft + (c - 1) * cellW + 2,
+                dataTop + (r - 1) * cellH + 2,
+                cellW - 4,
+                cellH - 4
+              );
+              ctx.restore();
+            }
+
+            const dim = def === 'zeta' ? 0.35 : 0.55;
+            const alpha = isHit ? 1 : (isFocused ? 0.95 : dim);
+            const cellNumColor = isHit
+              ? (isSigma ? theme.weight : phiGrid ? theme.phi : null)
+              : null;
+            drawFracPow(cx, cy, num, prod, fontSize, alpha, isHit, cellNumColor);
+          }
+        }
+
+        // 7. Animated hit ripples
+        state.sparks = state.sparks.filter(sp => now - sp.born < sp.duration);
+        state.sparks.forEach(sp => {
+          if (sp.r > G || sp.c > G) return;
+          const p = gridToPx(sp.c, sp.r);
+          const t = (now - sp.born) / sp.duration;
+          const ease = easeOutCubic(t);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 6 + ease * 18, 0, Math.PI * 2);
+          ctx.strokeStyle = isSigma ? theme.weight : phiGrid ? theme.phi : theme.accent;
+          ctx.lineWidth = 2 * (1 - t);
+          ctx.globalAlpha = (1 - t) * 0.85;
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // =====================================================
+      // CHAPTER 4 CANVAS: Euler Product -> ln ζ(s) Prime-Power Matrix
+      // =====================================================
+      function drawPrimePowerFrac(x, y, p, k, alpha, emphasize, weightAlpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const hasWeight = weightAlpha > 0.04 && k >= 2;
+        const shiftX = hasWeight ? 11 : 0;
+
+        // Optional magenta Taylor weight "1/k" to the left (matching screenshot pink 1/2, 1/3, 1/4, 1/5)
+        if (hasWeight) {
+          ctx.save();
+          ctx.globalAlpha = alpha * weightAlpha;
+          const wx = x - 19;
+          ctx.font = '600 12px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = theme.taylor;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('1', wx, y - 7);
+          ctx.fillText(String(k), wx, y + 8);
+          ctx.strokeStyle = theme.taylor;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(wx - 6.5, y);
+          ctx.lineTo(wx + 6.5, y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const fx = x + shiftX;
+        if (k === 0) {
+          ctx.font = `${emphasize ? '600 ' : ''}16px Georgia, "Times New Roman", serif`;
+          ctx.fillStyle = emphasize ? theme.accent : theme.fg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('1', fx, y + 0.5);
+          ctx.restore();
+          return;
+        }
+
+        // Stacked fraction: 1 / (p^{ks}) with prime p in gold and exponent ks in cyan
+        const numFs = 13;
+        const baseFs = 15;
+        const expFs = 11.5;
+        const pStr = String(p);
+        const expStr = k === 1 ? 's' : `${k}s`;
+
+        ctx.font = `600 ${baseFs}px Georgia, "Times New Roman", serif`;
+        const wP = ctx.measureText(pStr).width;
+        ctx.font = `italic 600 ${expFs}px Georgia, "Times New Roman", serif`;
+        const wExp = ctx.measureText(expStr).width;
+        const denW = wP + wExp + 0.5;
+        const barW = Math.max(20, denW + 5);
+
+        // Numerator "1"
+        ctx.font = `500 ${numFs}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = theme.fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1', fx, y - 9);
+
+        // Fraction bar
+        ctx.strokeStyle = emphasize ? theme.accent : theme.fg;
+        ctx.lineWidth = emphasize ? 1.3 : 1;
+        ctx.beginPath();
+        ctx.moveTo(fx - barW / 2, y - 0.5);
+        ctx.lineTo(fx + barW / 2, y - 0.5);
+        ctx.stroke();
+
+        // Denominator "p" (gold) + raised "ks" (cyan)
+        const startX = fx - denW / 2;
+        ctx.textAlign = 'left';
+        ctx.font = `600 ${baseFs}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = theme.weight;
+        ctx.fillText(pStr, startX, y + 10);
+
+        ctx.font = `italic 600 ${expFs}px Georgia, "Times New Roman", serif`;
+        ctx.fillStyle = theme.accent;
+        ctx.fillText(expStr, startX + wP + 0.5, y + 5.5);
+
+        ctx.restore();
+      }
+
+      function drawLogZetaScene(now) {
+        const { w, h } = layout;
+        const n = state.n;
+        const def = activeDef();
+        const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+        const pp = primePowerInfo(n);
+        const expMap = new Map();
+        pp.factors.forEach(f => expMap.set(f.p, f.e));
+        const allPrimesInTable = pp.factors.every(f => LOG_PRIMES.includes(f.p) && f.e <= 5);
+
+        // Smoothly ease stage morph parameters
+        const targetLn = state.logPhase >= 1 ? 1 : 0;
+        const targetExp = state.logPhase >= 2 ? 1 : 0;
+        state.logLnT += (targetLn - state.logLnT) * 0.11;
+        state.logExpT += (targetExp - state.logExpT) * 0.11;
+        if (Math.abs(targetLn - state.logLnT) < 0.004) state.logLnT = targetLn;
+        if (Math.abs(targetExp - state.logExpT) < 0.004) state.logExpT = targetExp;
+
+        const lnT = easeInOutCubic(state.logLnT);
+        const expT = easeInOutCubic(state.logExpT);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Top Equation Header (y = 0..70) matching the screenshot
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const zetaSpot = def === 'zeta' || def === 'fn_logz';
+
+        if (lnT < 0.5) {
+          ctx.globalAlpha = 1 - lnT * 2;
+          ctx.font = '600 17px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = zetaSpot ? theme.accent : theme.fg;
+          ctx.fillText('ζ(s)  =  Πₚ ( 1 − p⁻ˢ )⁻¹  =  Πₚ ( 1 + p⁻ˢ + p⁻²ˢ + … )', w / 2, 22);
+
+          ctx.font = '13px system-ui, -apple-system, sans-serif';
+          ctx.fillStyle = theme.muted;
+          ctx.fillText('Euler Product: pick 1 term per prime row & multiply (×) to build any n', w / 2, 50);
+        } else {
+          const topAlpha = (lnT - 0.5) * 2;
+          ctx.globalAlpha = topAlpha;
+          ctx.font = '600 18px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = zetaSpot ? theme.accent : theme.fg;
+          ctx.fillText('ln ζ(s)  =  Σₚ ( −ln(1 − p⁻ˢ) )', w / 2, 22);
+
+          if (expT < 0.35) {
+            ctx.font = '13px system-ui, -apple-system, sans-serif';
+            ctx.fillStyle = theme.muted;
+            ctx.fillText('ln turns product Π (×) into sum Σ (+) — rows no longer multiply!', w / 2, 50);
+          } else {
+            const tAlpha = Math.min(1, (expT - 0.35) / 0.65);
+            ctx.globalAlpha = topAlpha * tAlpha;
+            // Draw screenshot's exact Taylor formula with colored ½, ⅓, ¼, ⅕
+            const segments = [
+              { text: '−ln(1−p⁻ˢ) = ', color: theme.muted, italic: true },
+              { text: 'p⁻ˢ', color: theme.weight, italic: true },
+              { text: ' + ', color: theme.muted },
+              { text: '½', color: theme.taylor, bold: true },
+              { text: 'p⁻²ˢ', color: theme.weight, italic: true },
+              { text: ' + ', color: theme.muted },
+              { text: '⅓', color: theme.taylor, bold: true },
+              { text: 'p⁻³ˢ', color: theme.weight, italic: true },
+              { text: ' + ', color: theme.muted },
+              { text: '¼', color: theme.taylor, bold: true },
+              { text: 'p⁻⁴ˢ', color: theme.weight, italic: true },
+              { text: ' + ', color: theme.muted },
+              { text: '⅕', color: theme.taylor, bold: true },
+              { text: 'p⁻⁵ˢ', color: theme.weight, italic: true },
+              { text: ' +…', color: theme.muted },
+            ];
+            let totalW = 0;
+            segments.forEach(seg => {
+              ctx.font = `${seg.bold ? '700 ' : ''}${seg.italic ? 'italic ' : ''}14px Georgia, "Times New Roman", serif`;
+              seg.w = ctx.measureText(seg.text).width;
+              totalW += seg.w;
+            });
+            let cx = (w - totalW) / 2;
+            ctx.textAlign = 'left';
+            segments.forEach(seg => {
+              ctx.font = `${seg.bold ? '700 ' : ''}${seg.italic ? 'italic ' : ''}14px Georgia, "Times New Roman", serif`;
+              ctx.fillStyle = seg.color;
+              ctx.fillText(seg.text, cx, 50);
+              cx += seg.w;
+            });
+          }
+        }
+        ctx.restore();
+
+        // Subtle separator under equation header
+        ctx.save();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.moveTo(12, 70);
+        ctx.lineTo(w - 12, 70);
+        ctx.stroke();
+        ctx.restore();
+
+        // 2. Prime-Row Matrix Geometry (p = 2, 3, 5, 7, 11)
+        const rowH = 52;
+        const topY = 76;
+        const opX = 12;
+        const pBoxX = 39;
+        const parenLeftX = 60;
+        const parenRightX = w - 18;
+        const innerLeft = parenLeftX + 7;
+        const innerRight = parenRightX - 7;
+        const innerW = innerRight - innerLeft;
+
+        // Horizontal column center for (k = 0..5) smoothly morphing from 6 cols -> 5 cols
+        const colXEuler = (k) => innerLeft + (k + 0.5) * (innerW / 6);
+        const colXLog = (k) => innerLeft + (k - 0.5) * (innerW / 5);
+        const colX = (k) => k === 0
+          ? colXEuler(0)
+          : colXEuler(k) + (colXLog(k) - colXEuler(k)) * expT;
+
+        // Highlight entire column k if hovered in right panel
+        const focusColK = state.hoveredLogK > 0
+          ? state.hoveredLogK
+          : (state.hoveredLogCell && state.hoveredLogCell.k > 0 ? state.hoveredLogCell.k : -1);
+        if (focusColK > 0 && (lnT < 0.35 || expT > 0.4)) {
+          const cx = colX(focusColK);
+          const cw = (innerW / (expT > 0.5 ? 5 : 6)) - 4;
+          ctx.save();
+          ctx.fillStyle = focusColK === 1 ? theme.accent : theme.taylor;
+          ctx.globalAlpha = theme.isLight ? 0.08 : 0.12;
+          ctx.beginPath();
+          ctx.roundRect(cx - cw / 2, topY + 2, cw, rowH * 4 + 34, 6);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Draw rotating × -> + operators down the left margin between rows
+        const isMixedBlocked = !pp.isPrimePower && n > 1 && lnT > 0.5;
+        for (let i = 0; i < 3; i++) {
+          const midY = topY + (i + 1) * rowH;
+          const angle = (1 - lnT) * (Math.PI / 4);
+          const arm = isMixedBlocked ? 6.5 + pulse * 1.2 : 6;
+          ctx.save();
+          ctx.translate(opX, midY);
+          ctx.rotate(angle);
+          ctx.strokeStyle = lnT > 0.5 ? (isMixedBlocked ? theme.taylor : theme.accent) : theme.fg;
+          ctx.lineWidth = (lnT > 0.5 && (def === 'conv' || isMixedBlocked)) ? 2.2 : 1.6;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(-arm, 0);
+          ctx.lineTo(arm, 0);
+          ctx.moveTo(0, -arm);
+          ctx.lineTo(0, arm);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Euler Product path polyline (in Stage 1 when all prime factors fit in table)
+        if (lnT < 0.45 && allPrimesInTable) {
+          const pathAlpha = (1 - lnT / 0.45) * 0.55;
+          ctx.save();
+          ctx.strokeStyle = theme.accent;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([3, 3]);
+          ctx.globalAlpha = pathAlpha;
+          ctx.beginPath();
+          LOG_PRIMES.slice(0, 4).forEach((p, idx) => {
+            const e = expMap.get(p) || 0;
+            const px = colX(e);
+            const py = topY + (idx + 0.5) * rowH;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. Render each prime row (2, 3, 5, 7, and dimmed 11)
+        state.logHitBoxes = [];
+        const collapsedPillAlpha = lnT * (1 - expT);
+
+        LOG_PRIMES.forEach((p, rIdx) => {
+          const rowY = topY + (rIdx + 0.5) * rowH;
+          const isLastRow = rIdx === LOG_PRIMES.length - 1;
+          const rowBaseAlpha = isLastRow && !(pp.isPrimePower && pp.p === p) ? 0.42 : 1;
+
+          // Subtle row divider
+          if (rIdx < LOG_PRIMES.length - 1) {
+            ctx.save();
+            ctx.strokeStyle = theme.border;
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.24;
+            ctx.beginPath();
+            ctx.moveTo(24, topY + (rIdx + 1) * rowH);
+            ctx.lineTo(w - 14, topY + (rIdx + 1) * rowH);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Prime label square [2], [3], [5], [7], [11]
+          const isPrimeActive = expMap.has(p);
+          ctx.save();
+          ctx.globalAlpha = rowBaseAlpha;
+          ctx.fillStyle = isPrimeActive ? theme.weight : theme.secondary;
+          ctx.globalAlpha = rowBaseAlpha * (isPrimeActive ? (theme.isLight ? 0.14 : 0.20) : 0.45);
+          ctx.beginPath();
+          ctx.roundRect(pBoxX - 13, rowY - 13, 26, 26, 5);
+          ctx.fill();
+
+          ctx.strokeStyle = isPrimeActive ? theme.weight : theme.border;
+          ctx.lineWidth = isPrimeActive ? 1.5 : 1;
+          ctx.globalAlpha = rowBaseAlpha * (isPrimeActive ? 0.95 : 0.65);
+          ctx.stroke();
+
+          ctx.font = '700 16px Georgia, "Times New Roman", serif';
+          ctx.fillStyle = theme.weight;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.globalAlpha = rowBaseAlpha;
+          ctx.fillText(String(p), pBoxX, rowY + 0.5);
+          ctx.restore();
+
+          // Stage 2 ("Take ln") collapsed factor pill: −ln(1 − 1/pˢ)
+          if (collapsedPillAlpha > 0.08) {
+            ctx.save();
+            ctx.globalAlpha = rowBaseAlpha * collapsedPillAlpha;
+            const pw = Math.min(innerW - 12, 280);
+            const px = innerLeft + (innerW - pw) / 2;
+            ctx.fillStyle = theme.secondary;
+            ctx.beginPath();
+            ctx.roundRect(px, rowY - 16, pw, 32, 6);
+            ctx.fill();
+            ctx.strokeStyle = isPrimeActive ? theme.accent : theme.border;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.font = 'italic 15px Georgia, "Times New Roman", serif';
+            ctx.fillStyle = theme.fg;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`ln(1/(1−${p}⁻ˢ))  =  −ln(1 − ${p}⁻ˢ)`, px + pw / 2, rowY + 0.5);
+            ctx.restore();
+          }
+
+          // Parentheses & Series Terms (visible in Stage 1 and Stage 3)
+          const termsAlpha = 1 - collapsedPillAlpha * 0.92;
+          if (termsAlpha > 0.08) {
+            // Left & right big parentheses around row (matching screenshot)
+            if (!isLastRow) {
+              ctx.save();
+              ctx.strokeStyle = theme.fg;
+              ctx.lineWidth = 1.35;
+              ctx.globalAlpha = 0.65 * rowBaseAlpha * termsAlpha;
+              ctx.beginPath();
+              ctx.moveTo(parenLeftX + 5, rowY - 20);
+              ctx.quadraticCurveTo(parenLeftX - 3, rowY, parenLeftX + 5, rowY + 20);
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(parenRightX - 5, rowY - 20);
+              ctx.quadraticCurveTo(parenRightX + 3, rowY, parenRightX - 5, rowY + 20);
+              ctx.stroke();
+
+              ctx.font = '14px Georgia, "Times New Roman", serif';
+              ctx.fillStyle = theme.muted;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('…', parenRightX + 8, rowY + 1);
+              ctx.restore();
+            }
+
+            // Columns k = 0..5
+            for (let k = 0; k <= 5; k++) {
+              const colVis = k === 0 ? (1 - expT) : 1;
+              if (colVis <= 0.04) continue;
+              const cx = colX(k);
+
+              const isHovered = state.hoveredLogCell && state.hoveredLogCell.p === p && state.hoveredLogCell.k === k;
+              const isEulerHit = lnT < 0.5 && allPrimesInTable && (expMap.get(p) || 0) === k && !isLastRow;
+              const isLogHit = expT > 0.5 && pp.isPrimePower && pp.p === p && pp.k === k;
+              const isHit = isEulerHit || isLogHit;
+
+              // Highlight box around active cell
+              if (isHit || isHovered) {
+                const bw = (innerW / (expT > 0.5 ? 5 : 6)) - 6;
+                const bh = 40;
+                ctx.save();
+                const boxColor = isLogHit ? (k === 1 ? theme.accent : theme.taylor) : theme.accent;
+                ctx.fillStyle = boxColor;
+                ctx.globalAlpha = (isHit ? (theme.isLight ? 0.14 : 0.22) : 0.09) * rowBaseAlpha * termsAlpha * colVis;
+                ctx.beginPath();
+                ctx.roundRect(cx - bw / 2, rowY - bh / 2, bw, bh, 5);
+                ctx.fill();
+
+                ctx.strokeStyle = boxColor;
+                ctx.lineWidth = isHit ? 1.5 : 1;
+                ctx.globalAlpha = (isHit ? 0.95 : 0.6) * rowBaseAlpha * termsAlpha * colVis;
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              // Subtle "+" between terms in Stage 3
+              if (k >= 2 && expT > 0.35) {
+                const prevX = colX(k - 1);
+                ctx.save();
+                ctx.font = '12px Georgia, "Times New Roman", serif';
+                ctx.fillStyle = theme.muted;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.globalAlpha = 0.55 * rowBaseAlpha * termsAlpha * expT;
+                ctx.fillText('+', (prevX + cx) / 2 - 4, rowY + 0.5);
+                ctx.restore();
+              }
+
+              const dimFactor = (focusColK > 0 && focusColK !== k) ? 0.45 : 1;
+              drawPrimePowerFrac(
+                cx,
+                rowY,
+                p,
+                k,
+                rowBaseAlpha * termsAlpha * colVis * dimFactor,
+                isHit || isHovered,
+                expT
+              );
+
+              if (colVis > 0.5 && termsAlpha > 0.5) {
+                state.logHitBoxes.push({
+                  x: cx,
+                  y: rowY,
+                  hw: (innerW / (expT > 0.5 ? 5 : 6)) * 0.48,
+                  hh: 21,
+                  p,
+                  k,
+                });
+              }
+            }
+          }
+        });
+      }
+
+      // Unified Animation Frame Dispatcher
+      function draw(now) {
+        computeLayout();
+        if (state.mode === 'logz') {
+          drawLogZetaScene(now);
+        } else if (isPhiBuckets()) {
+          drawPhiScene(now);
+        } else {
+          drawHyperbolaScene(now);
+        }
+        requestAnimationFrame(draw);
+      }
+
+      // Definition cards & function glossary interactions
+      defCards.forEach(card => {
+        const key = card.dataset.def;
+        const jumpMode = card.dataset.jumpMode;
+        card.addEventListener('mouseenter', () => {
+          state.hoveredDef = key;
+          syncDefSpotlight();
+        });
+        card.addEventListener('mouseleave', () => {
+          state.hoveredDef = null;
+          syncDefSpotlight();
+        });
+        card.addEventListener('click', () => {
+          if (jumpMode && jumpMode !== state.mode) {
+            state.pinnedDef = null;
+            setMode(jumpMode);
+            return;
+          }
+          state.pinnedDef = state.pinnedDef === key ? null : key;
+          syncDefSpotlight();
+        });
+      });
+
+      // Hovering function symbols inside diagram spotlights top definition
+      [seriesFnLabel, panelFnReadout].forEach(el => {
+        el.addEventListener('mouseenter', () => {
+          state.hoveredDef = cfg().fnDefKey;
+          syncDefSpotlight();
+        });
+        el.addEventListener('mouseleave', () => {
+          state.hoveredDef = null;
+          syncDefSpotlight();
+        });
+      });
+
+      // Chapter tab buttons (click switches mode; hover highlights matching definition card)
+      modeBtns.forEach(btn => {
+        const modeKey = btn.dataset.mode;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setMode(modeKey);
+        });
+        btn.addEventListener('mouseenter', () => {
+          const defKey = MODES[modeKey]?.fnDefKey;
+          if (!defKey) return;
+          state.hoveredDef = defKey;
+          syncDefSpotlight();
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (state.hoveredDef === MODES[modeKey]?.fnDefKey) {
+            state.hoveredDef = null;
+            syncDefSpotlight();
+          }
+        });
+      });
+
+      // Morph phase buttons (Ch 4)
+      logPhaseBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopPlaying();
+          setLogPhase(Number(btn.dataset.logPhase));
+        });
+      });
+
+      // Canvas pointer interactions
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        if (state.mode === 'logz') {
+          let hit = null;
+          for (let i = 0; i < state.logHitBoxes.length; i++) {
+            const hb = state.logHitBoxes[i];
+            if (Math.abs(mx - hb.x) <= hb.hw && Math.abs(my - hb.y) <= hb.hh) {
+              hit = hb;
+              break;
+            }
+          }
+          const changed = (hit?.p !== state.hoveredLogCell?.p) || (hit?.k !== state.hoveredLogCell?.k);
+          state.hoveredLogCell = hit ? { p: hit.p, k: hit.k } : null;
+          if (hit) {
+            if (hit.k === 0) {
+              hoverTip.textContent = `Row p=${hit.p}: pick 1 (= ${hit.p}⁰) when ${hit.p} does not divide n`;
+            } else {
+              const val = Math.pow(hit.p, hit.k);
+              const wStr = hit.k === 1 ? '1' : `1/${hit.k}`;
+              hoverTip.textContent = state.logPhase === 2
+                ? `${hit.p}^${hit.k} = ${val}: Taylor term (${wStr})/${val}ˢ (click to select n=${val})`
+                : `Row p=${hit.p}, power k=${hit.k} → 1/${val}ˢ (click to select n=${val})`;
+            }
+            hoverTip.style.opacity = '1';
+          } else {
+            hoverTip.style.opacity = '0';
+          }
+          if (changed) syncLogKRows();
+          return;
+        }
+
+        if (isPhiBuckets()) {
+          let found = -1;
+          for (let i = 0; i < state.fracHitBoxes.length; i++) {
+            const hb = state.fracHitBoxes[i];
+            if (Math.abs(mx - hb.x) <= hb.r && Math.abs(my - hb.y) <= 22) {
+              found = i;
+              break;
+            }
+          }
+          const changed = found !== state.hoveredFracIdx;
+          state.hoveredFracIdx = found;
+          if (found >= 0) {
+            const f = state.fracHitBoxes[found];
+            hoverTip.textContent = f.g === 1
+              ? `m=${f.k} is coprime to ${f.n} (gcd=1) → bucket k=${f.n} (counts in φ(${f.n}))`
+              : `m=${f.k} = ${f.g}×${f.redNum} (gcd=${f.g}) → tile ${f.redNum} in bucket k=${f.n}/${f.g}=${f.redDen}`;
+            hoverTip.style.opacity = '1';
+          } else {
+            hoverTip.style.opacity = '0';
+          }
+          if (changed) syncPhiBucketRows();
+          return;
+        }
+
+        const cell = pxToCell(mx, my);
+        const changed = (cell?.r !== state.hoveredCell?.r) || (cell?.c !== state.hoveredCell?.c);
+        state.hoveredCell = cell;
+        if (cell) {
+          const prod = cell.r * cell.c;
+          const leftN = cfg().leftNum(cell.r);
+          const topN = cfg().topNum(cell.c);
+          const cellN = cfg().cellNum(cell.r, cell.c);
+          hoverTip.textContent = isPhiGrid()
+            ? `(φ(${cell.r})/${cell.r}ˢ) × (1/${cell.c}ˢ) = (${leftN}/${cell.r}ˢ) × (1/${cell.c}ˢ) = ${cellN}/${prod}ˢ`
+            : `(${leftN}/${cell.r}ˢ) × (${topN}/${cell.c}ˢ) = ${cellN}/${prod}ˢ`;
+          hoverTip.style.opacity = '1';
+        } else {
+          hoverTip.style.opacity = '0';
+        }
+        if (changed) {
+          syncFactorRowStyles(state.lastHitSet, true);
+        }
+      });
+
+      canvas.addEventListener('mouseleave', () => {
+        state.hoveredCell = null;
+        state.hoveredFracIdx = -1;
+        state.hoveredLogCell = null;
+        hoverTip.style.opacity = '0';
+        syncFactorRowStyles(state.lastHitSet, true);
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        if (state.mode === 'logz') {
+          for (let i = 0; i < state.logHitBoxes.length; i++) {
+            const hb = state.logHitBoxes[i];
+            if (Math.abs(mx - hb.x) <= hb.hw && Math.abs(my - hb.y) <= hb.hh) {
+              stopPlaying();
+              if (hb.k === 0) {
+                setN(1, { replay: false });
+              } else {
+                setN(Math.pow(hb.p, hb.k), { replay: false });
+              }
+              return;
+            }
+          }
+          stopPlaying();
+          setLogPhase((state.logPhase + 1) % 3);
+          return;
+        }
+
+        if (isPhiBuckets()) {
+          for (let i = 0; i < state.fracHitBoxes.length; i++) {
+            const hb = state.fracHitBoxes[i];
+            if (Math.abs(mx - hb.x) <= hb.r && Math.abs(my - hb.y) <= 22) {
+              stopPlaying();
+              setN(hb.redDen, { replay: false });
+              return;
+            }
+          }
+          return;
+        }
+
+        const cell = pxToCell(mx, my);
+        if (!cell) return;
+        stopPlaying();
+        setN(cell.r * cell.c, { replay: true });
+      });
+
+      // Controls wiring
+      playBtn.addEventListener('click', togglePlay);
+      prevBtn.addEventListener('click', () => {
+        stopPlaying();
+        const maxN = cfg().sliderMax;
+        setN(state.n > 1 ? state.n - 1 : maxN, { replay: false });
+      });
+      nextBtn.addEventListener('click', () => {
+        stopPlaying();
+        const maxN = cfg().sliderMax;
+        setN(state.n >= maxN ? 1 : state.n + 1, { replay: false });
+      });
+      replayBtn.addEventListener('click', () => {
+        stopPlaying();
+        setN(state.n, { replay: true });
+      });
+      nSlider.addEventListener('input', (e) => {
+        stopPlaying();
+        setN(Number(e.target.value), { replay: false });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextBtn.click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevBtn.click();
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          togglePlay();
+        }
+      });
+
+      window.addEventListener('themechange', refreshTheme);
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', refreshTheme);
+      }
+      const mo = new MutationObserver(refreshTheme);
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+      new ResizeObserver(() => computeLayout()).observe(canvasWrap);
+
+      // Boot on D_f·ζ f(k)=φ(k) grid at n = 6 (with Σφ(k)=n separated as its own top-level tab)
+      refreshTheme();
+      computeLayout();
+      syncDefSpotlight();
+      setN(6, { replay: true });
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
