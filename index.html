@@ -85,7 +85,10 @@
       border-color: var(--chart-3);
       box-shadow: 0 0 0 1px var(--chart-3);
     }
-    .def-card[data-def="fn_phi"].active-def {
+    .def-card[data-def="fn_phi"].active-def,
+    .def-card[data-def="fn_lambda"].active-def,
+    .def-card[data-def="logderiv"].active-def,
+    #tabPsi.active-def {
       border-color: var(--chart-2);
       box-shadow: 0 0 0 1px var(--chart-2);
     }
@@ -110,13 +113,13 @@
         <span class="text-xs sm:text-sm">Hover to define &amp; spotlight &middot; Click a function to jump</span>
       </div>
 
-      <!-- Core Series Definitions (2-column) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <!-- Core Series Definitions (3-column) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button type="button" data-def="dirichlet"
           class="def-card text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-1)] cursor-pointer">
           <div class="flex items-center justify-between gap-2 text-sm">
             <span class="font-medium text-[var(--foreground)]">Dirichlet Series</span>
-            <span class="text-[var(--muted-foreground)]">encodes any <span class="math-serif italic">f</span>(n)</span>
+            <span class="text-[var(--muted-foreground)]">any <span class="math-serif italic">f</span>(n)</span>
           </div>
           <div class="math-serif text-base leading-snug mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
             <span class="italic">D</span><sub class="italic text-xs">f</sub>(<span class="italic text-[var(--chart-1)]">s</span>)
@@ -129,12 +132,25 @@
           class="def-card text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-1)] cursor-pointer">
           <div class="flex items-center justify-between gap-2 text-sm">
             <span class="font-medium text-[var(--foreground)]">Riemann Zeta</span>
-            <span class="text-[var(--muted-foreground)]"><span class="math-serif italic">f</span>(n)=1 &middot; Re(<span class="math-serif italic">s</span>)&gt;1</span>
+            <span class="text-[var(--muted-foreground)]"><span class="math-serif italic">f</span>=1 &middot; Re(<span class="math-serif italic">s</span>)&gt;1</span>
           </div>
           <div class="math-serif text-base leading-snug mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
             &zeta;(<span class="italic text-[var(--chart-1)]">s</span>)
             = &Sigma;<sub class="text-xs">n&ge;1</sub>
             1/n<sup class="italic text-[var(--chart-1)]">s</sup>
+          </div>
+        </button>
+
+        <button type="button" data-def="logderiv" data-jump-mode="psi"
+          class="def-card text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-2)] cursor-pointer">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <span class="font-medium text-[var(--foreground)]">Log-Derivative</span>
+            <span class="text-[var(--muted-foreground)] math-serif">&minus;(ln &zeta;)&prime;</span>
+          </div>
+          <div class="math-serif text-base leading-snug mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">
+            &minus;&zeta;&prime;(<span class="italic text-[var(--chart-1)]">s</span>)/&zeta;(<span class="italic text-[var(--chart-1)]">s</span>)
+            = &Sigma;<sub class="text-xs">n&ge;1</sub>
+            <span class="font-semibold text-[var(--chart-2)]">&Lambda;</span>(n)/n<sup class="italic text-[var(--chart-1)]">s</sup>
           </div>
         </button>
       </div>
@@ -174,6 +190,27 @@
             &Sigma;<sub class="italic text-[var(--muted-foreground)]">k|n</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k) = n
           </span>
           <span class="text-[var(--muted-foreground)] truncate">proof</span>
+        </button>
+      </div>
+
+      <!-- Prime-Power Weights & Chebyshev Staircase (2 peer cells) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button type="button" data-def="fn_lambda" data-jump-mode="psi"
+          class="def-card min-w-0 flex items-center justify-between gap-2 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-2)] cursor-pointer text-sm">
+          <span class="math-serif text-base whitespace-nowrap">
+            <span class="font-semibold text-[var(--chart-2)]">&Lambda;</span>(n) = ln <span class="italic">p</span> if n = <span class="italic">p</span><sup>k</sup>, else 0
+          </span>
+          <span class="text-[var(--muted-foreground)] truncate">von Mangoldt</span>
+        </button>
+
+        <button id="tabPsi" type="button" data-mode="psi" title="Open Chebyshev ψ(x) staircase graph: ψ(x) = Σ_{n≤x} Λ(n) = Σ_{pᵏ≤x} ln p"
+          class="mode-btn min-w-0 flex items-center justify-between gap-2 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] hover:border-[var(--chart-2)] transition cursor-pointer text-sm">
+          <span class="math-serif text-base whitespace-nowrap">
+            <span class="italic font-semibold text-[var(--chart-2)]">&psi;</span>(x)
+            = &Sigma;<sub class="italic text-[var(--muted-foreground)]">n&le;x</sub><span class="font-semibold text-[var(--chart-2)]">&Lambda;</span>(n)
+            = &Sigma;<sub class="italic text-[var(--muted-foreground)]">p<sup>k</sup>&le;x</sub> ln <span class="italic">p</span>
+          </span>
+          <span class="text-[var(--muted-foreground)] truncate">Chebyshev</span>
         </button>
       </div>
     </div>
@@ -246,7 +283,7 @@
       </div>
 
       <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
-        <span class="math-serif italic text-base text-[var(--foreground)] font-medium">n</span>
+        <span id="nSliderVar" class="math-serif italic text-base text-[var(--foreground)] font-medium">n</span>
         <input id="nSlider" type="range" min="1" max="16" value="8" class="w-28 sm:w-32 cursor-pointer" />
         <span id="nSliderVal" class="font-mono tabular-nums text-base text-[var(--foreground)] w-6 text-right font-semibold">8</span>
       </label>
@@ -391,6 +428,37 @@
         return factors.map(({ p, e }) => e === 1 ? String(p) : `${p}${String(e).split('').map(c => supMap[c] || c).join('')}`).join('·');
       }
 
+      function vonMangoldt(n) {
+        const pp = primePowerInfo(n);
+        return pp.isPrimePower ? Math.log(pp.p) : 0;
+      }
+
+      function vonMangoldtLabel(n) {
+        const pp = primePowerInfo(n);
+        return pp.isPrimePower ? `ln ${pp.p}` : '0';
+      }
+
+      function chebyshevPsi(x) {
+        let sum = 0;
+        const lim = Math.floor(x);
+        for (let m = 2; m <= lim; m++) sum += vonMangoldt(m);
+        return sum;
+      }
+
+      function getPsiJumps(maxX) {
+        const jumps = [];
+        let acc = 0;
+        for (let m = 2; m <= maxX; m++) {
+          const pp = primePowerInfo(m);
+          if (pp.isPrimePower) {
+            const step = Math.log(pp.p);
+            jumps.push({ n: m, p: pp.p, k: pp.k, step, yBefore: acc, yAfter: acc + step });
+            acc += step;
+          }
+        }
+        return jumps;
+      }
+
       const MODES = {
         d: {
           seriesTitleHtml: '<span>D<sub class="text-[var(--chart-1)]">1</sub>(</span><span class="italic text-[var(--chart-1)]">s</span><span>)&middot;&zeta;(</span><span class="italic text-[var(--chart-1)]">s</span><span>)</span>',
@@ -497,13 +565,34 @@
             conv: 'Because ln turns × into +, cross-row products vanish: no two distinct primes can multiply, leaving only pure prime powers pᵏ.',
           },
         },
+        psi: {
+          seriesTitleHtml: '<span>&minus;&zeta;&prime;(<span class="italic text-[var(--chart-1)]">s</span>)/&zeta;(<span class="italic text-[var(--chart-1)]">s</span>)</span>',
+          fnSymbol: 'ψ',
+          fnColor: 'text-[var(--chart-2)]',
+          fnLabelHtml: '= D<sub class="font-semibold text-[var(--chart-2)]">&Lambda;</sub>(s)',
+          fnDefKey: 'fn_lambda',
+          fnDefShort: 'ψ(x) = Σ_{n≤x} Λ(n) = Σ_{pᵏ≤x} ln p (Chebyshev staircase); −ζ′(s)/ζ(s) = Σ_{n≥1} Λ(n)/nˢ',
+          subLabelHtml: 'step &rarr; +<span class="font-semibold text-[var(--chart-2)]">&Lambda;(n)</span>',
+          leftAxisLabel: '',
+          topAxisLabel: '',
+          ruleHtml: '<span>&minus;d/ds (<span class="text-[var(--chart-4)]">1/k</span>&middot;p<sup class="italic text-[var(--chart-1)]">&minus;ks</sup>) = <span class="text-[var(--chart-2)] font-semibold">ln p</span>/p<sup class="italic text-[var(--chart-1)]">ks</sup></span>',
+          leftNum: () => 1,
+          topNum: () => 1,
+          cellNum: () => 1,
+          sliderMax: 16,
+          defNotes: {
+            dirichlet: '−ζ′(s)/ζ(s) = Σ_{n≥1} Λ(n)/nˢ is the Dirichlet series of the von Mangoldt function Λ(n), nonzero only on prime powers pᵏ.',
+            zeta: 'Differentiating ln ζ(s) = Σ_p Σ_{k≥1} (1/k)p⁻ᵏˢ brings down −k·ln p, canceling 1/k so every pᵏ gets clean weight ln p.',
+            conv: 'Summing the Dirichlet coefficients Λ(n) up to x builds the Chebyshev staircase ψ(x) = Σ_{n≤x} Λ(n) = Σ_{pᵏ≤x} ln p.',
+          },
+        },
       };
 
       const state = {
-        mode: 'phi_grid',       // Open on D_f·ζ f(k)=φ(k) Grid; Σφ(k)=n is now its own top-level tab
-        n: 6,
-        lastNByMode: { d: 6, sigma: 6, phi_grid: 6, phi_buckets: 12, logz: 8 },
-        prevN: 6,
+        mode: 'psi',
+        n: 12,
+        lastNByMode: { d: 6, sigma: 6, phi_grid: 6, phi_buckets: 12, logz: 8, psi: 12 },
+        prevN: 12,
         gridSize: 6,
         playing: false,
         hasPlayedOnce: false,
@@ -516,7 +605,7 @@
         traceDuration: 820,
         morphStart: 0,
         morphDuration: 340,
-        morphFromN: 6,
+        morphFromN: 12,
         isMorphing: false,
         playTimer: null,
         sparks: [],
@@ -535,6 +624,11 @@
         hoveredLogCell: null,   // { p, k }
         hoveredLogK: -1,
         logHitBoxes: [],
+        // Chebyshev ψ(x) staircase view
+        psiPopStart: 0,
+        psiFromX: 1,
+        hoveredPsiN: -1,
+        psiHitBoxes: [],
       };
 
       // DOM elements
@@ -556,6 +650,7 @@
       const colHeaderLeft = document.getElementById('colHeaderLeft');
       const panelVal = document.getElementById('panelVal');
       const insightText = document.getElementById('insightText');
+      const nSliderVar = document.getElementById('nSliderVar');
       const nSlider = document.getElementById('nSlider');
       const nSliderVal = document.getElementById('nSliderVal');
       const playBtn = document.getElementById('playBtn');
@@ -568,6 +663,7 @@
       const logPhaseWrap = document.getElementById('logPhaseWrap');
       const logPhaseBtns = document.querySelectorAll('.log-phase-btn');
       const modeBtns = document.querySelectorAll('.mode-btn');
+      const tabPsi = document.getElementById('tabPsi');
       const defCards = document.querySelectorAll('.def-card');
 
       function cfg() {
@@ -582,20 +678,46 @@
         return state.mode === 'phi_buckets';
       }
 
+      function isPsi() {
+        return state.mode === 'psi';
+      }
+
       function activeDef() {
         return state.hoveredDef || state.pinnedDef;
       }
 
       function seriesCoeff(k, mode = state.mode) {
+        if (mode === 'psi') return vonMangoldtLabel(k);
         if (mode === 'logz') return logWeightStr(k);
-        if (mode === 'phi_grid') return k; // Σ_{d|k} φ(d) = k
+        if (mode === 'phi_grid') return k; // Σ_{k|n} φ(k) = n
         if (mode === 'phi_buckets') return eulerPhi(k);
         const pairs = getFactorPairs(k);
         if (mode === 'd') return pairs.length;
-        return pairs.reduce((acc, p) => acc + p.c, 0);
+        return pairs.reduce((acc, p) => acc + p.r, 0);
       }
 
       function classifyNumber(n, pairs, total) {
+        if (state.mode === 'psi') {
+          const pp = primePowerInfo(n);
+          const psiVal = chebyshevPsi(n).toFixed(2);
+          if (n === 1) {
+            return {
+              label: 'Start',
+              insight: 'No prime powers ≤ 1 yet, so Λ(1) = 0 and the Chebyshev staircase starts flat at ψ(1) = 0.'
+            };
+          }
+          if (pp.isPrimePower) {
+            const pStr = pp.k === 1 ? `${pp.p}` : `${pp.p}^${pp.k}`;
+            return {
+              label: pp.k === 1 ? 'Prime' : `Prime^${pp.k}`,
+              insight: `${n} = ${pStr} is a prime power: Λ(${n}) = ln ${pp.p} ≈ ${Math.log(pp.p).toFixed(2)}, so ψ(x) jumps up by ln ${pp.p} to ${psiVal}.`
+            };
+          }
+          return {
+            label: 'Flat',
+            insight: `${n} = ${formatFactorization(pp.factors)} mixes distinct primes, so Λ(${n}) = 0 and ψ(x) stays flat at ${psiVal}.`
+          };
+        }
         if (state.mode === 'phi_grid') {
           if (n === 1) {
             return {
@@ -723,6 +845,27 @@
           insightText.textContent = `Euler totient φ(n) counts 1 ≤ m ≤ n with gcd(m, n) = 1. For n = ${state.n}: coprimes ${preview} give φ(${state.n}) = ${cops.length}.`;
           return;
         }
+        if (def === 'logderiv') {
+          const pp = primePowerInfo(state.n);
+          const term = pp.isPrimePower
+            ? `At n = ${state.n} (${formatFactorization(pp.factors)}), −d/ds cancels 1/${pp.k} leaving Λ(${state.n}) = ln ${pp.p}.`
+            : `At n = ${state.n} (${formatFactorization(pp.factors)}), Λ(${state.n}) = 0 (not a prime power).`;
+          insightText.textContent = `−ζ′(s)/ζ(s) = −d/ds ln ζ(s) = Σ_{n≥1} Λ(n)/nˢ differentiates ln ζ(s) to turn each (1/k)p⁻ᵏˢ into (ln p)/pᵏˢ. ${term}`;
+          return;
+        }
+        if (def === 'fn_lambda') {
+          const pp = primePowerInfo(state.n);
+          const detail = pp.isPrimePower
+            ? `For n = ${state.n} = ${formatFactorization(pp.factors)}: Λ(${state.n}) = ln ${pp.p} ≈ ${Math.log(pp.p).toFixed(3)}.`
+            : `For n = ${state.n} = ${formatFactorization(pp.factors)}: not a prime power, so Λ(${state.n}) = 0.`;
+          insightText.textContent = `von Mangoldt Λ(n) equals ln p when n = pᵏ (k ≥ 1) and 0 otherwise. ${detail}`;
+          return;
+        }
+        if (def === 'fn_psi') {
+          const jumps = getPsiJumps(state.n);
+          insightText.textContent = `Chebyshev ψ(x) = Σ_{n≤x} Λ(n) = Σ_{pᵏ≤x} ln p climbs by ln p at every prime power. For x = ${state.n}: ${jumps.length} jumps give ψ(${state.n}) ≈ ${chebyshevPsi(state.n).toFixed(2)}.`;
+          return;
+        }
         if (def === 'fn_logz') {
           const pp = primePowerInfo(state.n);
           const detail = pp.isPrimePower
@@ -745,8 +888,9 @@
         defCards.forEach(card => {
           card.classList.toggle('active-def', card.dataset.def === def);
         });
-        seriesRow.classList.toggle('series-highlight', def === 'dirichlet' || def === activeFnDef);
-        factorPanel.style.borderColor = (def === 'conv' || def === activeFnDef) ? 'var(--chart-1)' : '';
+        if (tabPsi) tabPsi.classList.toggle('active-def', def === 'fn_psi');
+        seriesRow.classList.toggle('series-highlight', def === 'dirichlet' || def === 'logderiv' || def === activeFnDef);
+        factorPanel.style.borderColor = (def === 'conv' || def === activeFnDef || def === 'fn_psi') ? 'var(--chart-1)' : '';
         updateInsightText();
       }
 
@@ -963,32 +1107,35 @@
               : 'hover:bg-[var(--secondary)]',
           ].join(' ');
 
-          const isLogZero = state.mode === 'logz' && val === '0';
+          const isLogZero = (state.mode === 'logz' || state.mode === 'psi') && val === '0';
           const opacityClass = isActive
             ? 'opacity-100'
-            : state.mode === 'logz'
+            : (state.mode === 'logz' || state.mode === 'psi')
               ? (isLogZero ? 'opacity-30 hover:opacity-75' : 'opacity-90')
               : (isPhiBuckets() || isPast)
                 ? 'opacity-90'
                 : 'opacity-40 hover:opacity-80';
 
           const numColor = isActive
-            ? (state.mode === 'sigma' ? 'text-[var(--chart-3)]' : (isPhiGrid() || isPhiBuckets()) ? 'text-[var(--chart-2)]' : state.mode === 'logz' ? (isLogZero ? 'text-[var(--muted-foreground)]' : 'text-[var(--chart-4)]') : 'text-[var(--chart-1)]')
-            : (state.mode === 'logz' && !isLogZero && val !== '1' ? 'text-[var(--chart-4)]' : 'text-[var(--foreground)]');
+            ? (state.mode === 'sigma' ? 'text-[var(--chart-3)]' : (isPhiGrid() || isPhiBuckets() || state.mode === 'psi') ? (isLogZero ? 'text-[var(--muted-foreground)]' : 'text-[var(--chart-2)]') : state.mode === 'logz' ? (isLogZero ? 'text-[var(--muted-foreground)]' : 'text-[var(--chart-4)]') : 'text-[var(--chart-1)]')
+            : (state.mode === 'psi' && !isLogZero ? 'text-[var(--chart-2)]' : state.mode === 'logz' && !isLogZero && val !== '1' ? 'text-[var(--chart-4)]' : 'text-[var(--foreground)]');
 
+          const numSize = state.mode === 'psi' && val !== '0' ? 'text-sm' : 'text-base';
           btn.innerHTML = `
-            <span class="text-base font-semibold tabular-nums leading-tight ${opacityClass} ${numColor}">${displayNum}</span>
+            <span class="${numSize} font-semibold tabular-nums leading-tight ${opacityClass} ${numColor}">${displayNum}</span>
             <span class="w-7 h-px my-0.5 ${isActive ? 'bg-[var(--chart-1)]' : 'bg-[var(--border)]'}"></span>
             <span class="text-sm leading-tight ${opacityClass} text-[var(--foreground)]">${m}<sup class="italic text-[var(--chart-1)]">s</sup></span>
           `;
-          btn.title = state.mode === 'logz'
-            ? `Jump to n = ${m} (${formatFactorization(factorize(m))}, ln ζ(s) coeff = ${val})`
-            : isPhiGrid()
-              ? `Jump to n = ${m} (Σ_{k|${m}} φ(k) = ${m} ⇒ ${m}/${m}ˢ = 1/${m}ˢ⁻¹)`
-              : `Jump to n = ${m} (${cfg().fnSymbol}(${m}) = ${val})`;
+          btn.title = state.mode === 'psi'
+            ? `Jump to x = ${m} (${formatFactorization(factorize(m))}, Λ(${m}) = ${val}, ψ(${m}) ≈ ${chebyshevPsi(m).toFixed(2)})`
+            : state.mode === 'logz'
+              ? `Jump to n = ${m} (${formatFactorization(factorize(m))}, ln ζ(s) coeff = ${val})`
+              : isPhiGrid()
+                ? `Jump to n = ${m} (Σ_{k|${m}} φ(k) = ${m} ⇒ ${m}/${m}ˢ = 1/${m}ˢ⁻¹)`
+                : `Jump to n = ${m} (${cfg().fnSymbol}(${m}) = ${val})`;
           btn.addEventListener('click', () => {
             stopPlaying();
-            setN(m, { replay: state.mode !== 'logz' });
+            setN(m, { replay: state.mode !== 'logz' && state.mode !== 'psi' });
           });
           return btn;
         };
@@ -1019,7 +1166,7 @@
         }
       }
 
-      // Render right-side breakdown panel (adapts for D_f·ζ grids, Σφ(k)=n buckets, and ln ζ)
+      // Render right-side breakdown panel (adapts for D_f·ζ grids, Σφ(k)=n buckets, ln ζ, and Chebyshev ψ)
       function renderFactorPanel() {
         const n = state.n;
         const pairs = getFactorPairs(n);
@@ -1027,18 +1174,21 @@
         const phiGrid = isPhiGrid();
         const phiBuckets = isPhiBuckets();
         const isLog = state.mode === 'logz';
+        const psiMode = isPsi();
 
-        panelHeaderLeft.innerHTML = (phiBuckets || isLog)
-          ? `<span class="italic">n</span> = <span class="text-[var(--chart-1)]">${n}</span>`
-          : `<span class="italic">ab</span> = <span class="text-[var(--chart-1)]">${n}</span>`;
+        panelHeaderLeft.innerHTML = psiMode
+          ? `<span class="italic">x</span> = <span class="text-[var(--chart-1)]">${n}</span>`
+          : (phiBuckets || isLog)
+            ? `<span class="italic">n</span> = <span class="text-[var(--chart-1)]">${n}</span>`
+            : `<span class="italic">ab</span> = <span class="text-[var(--chart-1)]">${n}</span>`;
 
         panelFnExpr.innerHTML = phiGrid
           ? `&Sigma;<sub class="italic">k|${n}</sub><span class="italic font-semibold text-[var(--chart-2)]">&varphi;</span>(k)`
           : `<span class="italic font-semibold ${cfg().fnColor}">${cfg().fnSymbol}</span>(${n})`;
-        panelVal.textContent = String(total);
+        panelVal.textContent = psiMode ? chebyshevPsi(n).toFixed(2) : String(total);
         panelVal.className = isLog
           ? (total === '0' ? 'text-[var(--muted-foreground)] tabular-nums' : 'text-[var(--chart-4)] tabular-nums')
-          : (phiGrid || phiBuckets)
+          : (phiGrid || phiBuckets || psiMode)
             ? 'text-[var(--chart-2)] tabular-nums'
             : state.mode === 'sigma'
               ? 'text-[var(--chart-3)] tabular-nums'
@@ -1047,6 +1197,7 @@
         updateInsightText();
 
         const sliderCap = cfg().sliderMax;
+        if (nSliderVar) nSliderVar.textContent = psiMode ? 'x' : 'n';
         nSlider.max = String(sliderCap);
         nSlider.value = String(Math.min(sliderCap, n));
         nSliderVal.textContent = String(n);
@@ -1055,12 +1206,57 @@
         cellRuleBadge.classList.toggle('hidden', isLog);
         logPhaseWrap.classList.toggle('hidden', !isLog);
         if (!state.playing) {
-          playLabel.textContent = isLog ? 'Play Morph' : phiBuckets ? 'Play 1→12' : 'Play 1→8';
+          playLabel.textContent = isLog ? 'Play Morph' : psiMode ? 'Play 1→13' : phiBuckets ? 'Play 1→12' : 'Play 1→8';
         }
 
         factorList.innerHTML = '';
 
-        if (isLog) {
+        if (psiMode) {
+          colHeaderLeft.innerHTML = 'Jump <span class="italic text-[var(--chart-2)]">p</span><sup>k</sup> &le; x';
+          const jumps = getPsiJumps(n);
+          if (!jumps.length) {
+            const empty = document.createElement('div');
+            empty.className = 'px-1.5 py-1 text-sm text-[var(--muted-foreground)]';
+            empty.textContent = 'No prime powers ≤ 1 yet (ψ(1) = 0).';
+            factorList.appendChild(empty);
+          } else {
+            jumps.forEach((j) => {
+              const isCurrent = j.n === n;
+              const pLabel = j.k === 1 ? `${j.p}` : `${j.p}<sup>${j.k}</sup>`;
+              const row = document.createElement('div');
+              row.dataset.psiN = String(j.n);
+              row.className = 'psi-row flex items-center justify-between px-1.5 py-0.5 rounded-md text-sm leading-snug transition cursor-pointer border border-transparent hover:bg-[var(--secondary)]';
+              if (isCurrent) {
+                row.style.borderColor = 'var(--chart-2)';
+                row.style.backgroundColor = 'var(--secondary)';
+              }
+              row.innerHTML = `
+                <div class="flex items-center gap-1.5 math-serif">
+                  <span class="font-semibold w-8 ${isCurrent ? 'text-[var(--chart-2)]' : 'text-[var(--foreground)]'}">${pLabel}</span>
+                  <span class="text-[var(--muted-foreground)] text-xs">(n=${j.n})</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="math-serif text-sm font-semibold text-[var(--chart-2)]">+ln ${j.p}</span>
+                  <span class="font-mono text-xs text-[var(--muted-foreground)] tabular-nums">${j.step.toFixed(2)}</span>
+                </div>
+              `;
+              row.addEventListener('mouseenter', () => {
+                state.hoveredPsiN = j.n;
+                syncPsiRows();
+              });
+              row.addEventListener('mouseleave', () => {
+                state.hoveredPsiN = -1;
+                syncPsiRows();
+              });
+              row.addEventListener('click', () => {
+                stopPlaying();
+                setN(j.n, { replay: false });
+              });
+              factorList.appendChild(row);
+            });
+          }
+          sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]"><span class="italic font-semibold text-[var(--chart-2)]">&psi;</span>(${n}) = &Sigma;<sub class="italic">p<sup>k</sup>&le;${n}</sub> ln p &approx; </span><span class="font-semibold text-[var(--chart-2)]">${chebyshevPsi(n).toFixed(2)}</span> <span class="text-[var(--muted-foreground)]">(${jumps.length} jumps)</span>`;
+        } else if (isLog) {
           colHeaderLeft.innerHTML = 'Power <span class="italic text-[var(--chart-3)]">p</span><sup>k</sup>';
           const pp = primePowerInfo(n);
           const examples = {
@@ -1247,11 +1443,12 @@
           phi_grid: 'ring-[var(--chart-2)]',
           phi_buckets: 'ring-[var(--chart-2)]',
           logz: 'ring-[var(--chart-4)]',
+          psi: 'ring-[var(--chart-2)]',
         };
         modeBtns.forEach(btn => {
           const m = btn.dataset.mode;
           const active = m === state.mode;
-          const isDefCardTab = m === 'phi_buckets';
+          const isDefCardTab = m === 'phi_buckets' || m === 'psi';
           if (active) {
             btn.className = isDefCardTab
               ? `mode-btn min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--chart-2)] bg-[var(--secondary)] text-[var(--foreground)] ring-1 ${modeRing[m]} transition cursor-pointer text-sm`
@@ -1260,6 +1457,21 @@
             btn.className = isDefCardTab
               ? 'mode-btn min-w-0 flex items-center justify-between gap-1.5 text-left px-3 py-1.5 rounded-md border border-[var(--card-border)] bg-[var(--card)] text-[var(--foreground)] hover:border-[var(--chart-2)] hover:bg-[var(--secondary)] transition cursor-pointer text-sm'
               : 'mode-btn px-2.5 py-0.5 rounded text-sm font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer math-serif whitespace-nowrap';
+          }
+        });
+      }
+
+      function syncPsiRows() {
+        const rows = factorList.querySelectorAll('.psi-row');
+        const activeN = state.hoveredPsiN > 0 ? state.hoveredPsiN : state.n;
+        rows.forEach(row => {
+          const rowN = Number(row.dataset.psiN);
+          if (rowN === activeN) {
+            row.style.borderColor = 'var(--chart-2)';
+            row.style.backgroundColor = 'var(--secondary)';
+          } else {
+            row.style.borderColor = 'transparent';
+            row.style.backgroundColor = '';
           }
         });
       }
@@ -1304,7 +1516,7 @@
       }
 
       function updateSumStrip(hitSet, traceDone) {
-        if (isPhiBuckets() || state.mode === 'logz') return;
+        if (isPhiBuckets() || state.mode === 'logz' || isPsi()) return;
         const pairs = getFactorPairs(state.n);
         const total = seriesCoeff(state.n);
         const phiGrid = isPhiGrid();
@@ -1328,6 +1540,10 @@
       }
 
       function syncFactorRowStyles(hitSet, traceDone) {
+        if (isPsi()) {
+          syncPsiRows();
+          return;
+        }
         if (state.mode === 'logz') {
           syncLogKRows();
           return;
@@ -1407,14 +1623,15 @@
         state.hoveredBucketD = -1;
         state.hoveredLogCell = null;
         state.hoveredLogK = -1;
+        state.hoveredPsiN = -1;
         hoverTip.style.opacity = '0';
-        const restoredN = state.lastNByMode[newMode] || (newMode === 'phi_buckets' ? 12 : newMode === 'logz' ? 8 : 6);
+        const restoredN = state.lastNByMode[newMode] || (newMode === 'phi_buckets' || newMode === 'psi' ? 12 : newMode === 'logz' ? 8 : 6);
         syncDefSpotlight();
         setN(restoredN, { replay: true });
       }
 
       function setN(newN, opts = {}) {
-        const maxAllowed = isPhiBuckets() ? 12 : state.mode === 'logz' ? 243 : 64;
+        const maxAllowed = isPhiBuckets() ? 12 : isPsi() ? 16 : state.mode === 'logz' ? 243 : 64;
         const target = Math.max(1, Math.min(maxAllowed, newN));
         if (state.mode === 'd' || state.mode === 'sigma' || isPhiGrid()) {
           state.gridSize = target > 6 ? 8 : 6;
@@ -1423,6 +1640,14 @@
         state.prevN = state.n;
         state.n = target;
         state.lastNByMode[state.mode] = target;
+
+        if (isPsi()) {
+          state.psiFromX = opts.replay ? 1 : state.prevN;
+          state.psiPopStart = performance.now();
+          renderSeriesBar(vonMangoldtLabel(target));
+          renderFactorPanel();
+          return;
+        }
 
         if (state.mode === 'logz') {
           clearLogTimers();
@@ -1469,13 +1694,13 @@
         }
         clearLogTimers();
         playIcon.textContent = '▶';
-        playLabel.textContent = state.mode === 'logz' ? 'Play Morph' : isPhiBuckets() ? 'Play 1→12' : 'Play 1→8';
+        playLabel.textContent = state.mode === 'logz' ? 'Play Morph' : isPsi() ? 'Play 1→13' : isPhiBuckets() ? 'Play 1→12' : 'Play 1→8';
       }
 
       function scheduleNextStep() {
         if (!state.playing) return;
-        const limit = isPhiBuckets() ? 12 : BASE_SERIES_MAX;
-        const delay = isPhiBuckets() ? 1150 : 1850;
+        const limit = isPsi() ? 13 : isPhiBuckets() ? 12 : BASE_SERIES_MAX;
+        const delay = isPsi() ? 850 : isPhiBuckets() ? 1150 : 1850;
         state.playTimer = setTimeout(() => {
           if (!state.playing) return;
           if (state.n >= limit) {
@@ -1499,10 +1724,10 @@
         state.playing = true;
         playIcon.textContent = '❚❚';
         playLabel.textContent = 'Pause';
-        const limit = isPhiBuckets() ? 12 : BASE_SERIES_MAX;
+        const limit = isPsi() ? 13 : isPhiBuckets() ? 12 : BASE_SERIES_MAX;
         if (!state.hasPlayedOnce || state.n >= limit || state.n > limit) {
           state.hasPlayedOnce = true;
-          if (!isPhiBuckets()) setGridSize(6);
+          if (!isPhiBuckets() && !isPsi()) setGridSize(6);
           setN(1, { replay: true });
         } else {
           setN(state.n, { replay: true });
@@ -2562,10 +2787,313 @@
         });
       }
 
+      // =====================================================
+      // CHEBYSHEV ψ(x) STAIRCASE CANVAS
+      // =====================================================
+      function drawPsiScene(now) {
+        const { w, h } = layout;
+        const curX = state.n;
+        const def = activeDef();
+        const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+        const popT = easeOutCubic(Math.min(1, (now - state.psiPopStart) / 420));
+        const animX = state.psiFromX + (curX - state.psiFromX) * popT;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // 1. Top equation header: ψ(x) = Σ_{n≤x} Λ(n) = Σ_{pᵏ≤x} ln p
+        ctx.save();
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        let tx = 16;
+        const ty = 22;
+        const drawSeg = (str, font, color, dy = 0) => {
+          ctx.font = font;
+          ctx.fillStyle = color;
+          ctx.fillText(str, tx, ty + dy);
+          tx += ctx.measureText(str).width;
+        };
+        const fMain = 'italic 17px Georgia, "Times New Roman", serif';
+        const fNorm = '17px Georgia, "Times New Roman", serif';
+        const fSub = 'italic 11px Georgia, "Times New Roman", serif';
+        const psiSpot = def === 'fn_psi' || def === 'fn_lambda' || def === 'logderiv';
+        drawSeg('ψ(x)', '600 italic 17px Georgia, "Times New Roman", serif', theme.phi);
+        drawSeg(' = ', fNorm, theme.muted);
+        drawSeg('Σ', '600 18px Georgia, "Times New Roman", serif', psiSpot ? theme.accent : theme.fg);
+        drawSeg('n≤x', fSub, theme.muted, 6);
+        tx += 2;
+        drawSeg('Λ(n)', '600 17px Georgia, "Times New Roman", serif', theme.phi);
+        drawSeg(' = ', fNorm, theme.muted);
+        drawSeg('Σ', '600 18px Georgia, "Times New Roman", serif', psiSpot ? theme.accent : theme.fg);
+        drawSeg('pᵏ≤x', fSub, theme.muted, 6);
+        tx += 2;
+        drawSeg('ln ', fNorm, theme.fg);
+        drawSeg('p', fMain, theme.phi);
+
+        ctx.textAlign = 'right';
+        ctx.font = '13px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = theme.muted;
+        ctx.fillText('Jumps by ln p at every prime power pᵏ', w - 14, 22);
+        ctx.restore();
+
+        // 2. Plot coordinate geometry
+        const padL = 40;
+        const padR = 54;
+        const padT = 52;
+        const padB = 42;
+        const plotW = Math.max(160, w - padL - padR);
+        const plotH = Math.max(120, h - padT - padB);
+
+        const maxTick = curX <= 12 ? 12 : Math.min(17, curX + 1);
+        const maxX = maxTick + 0.7;
+        const allJumps = getPsiJumps(maxTick);
+        const maxYVal = Math.max(10.8, (allJumps.length ? allJumps[allJumps.length - 1].yAfter : 10) * 1.14);
+
+        const xToPx = (xVal) => padL + (xVal / maxX) * plotW;
+        const yToPx = (yVal) => padT + plotH - (yVal / maxYVal) * plotH;
+
+        // 3. Subtle coordinate grid & axes (matching video screenshot)
+        ctx.save();
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = 1;
+        ctx.globalAlpha = theme.isLight ? 0.35 : 0.25;
+        for (let gx = 1; gx <= maxTick; gx++) {
+          const px = xToPx(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+        }
+        const yStep = maxYVal > 14 ? 4 : 2;
+        for (let gy = 0; gy <= maxYVal; gy += yStep) {
+          const py = yToPx(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL, py);
+          ctx.lineTo(padL + plotW, py);
+          ctx.stroke();
+        }
+
+        // Main X and Y axes
+        ctx.globalAlpha = 0.75;
+        ctx.strokeStyle = theme.muted;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT);
+        ctx.lineTo(padL, padT + plotH);
+        ctx.lineTo(padL + plotW, padT + plotH);
+        ctx.stroke();
+
+        // Y-axis ticks & numeric labels
+        ctx.font = '12px ui-monospace, SFMono-Regular, monospace';
+        ctx.fillStyle = theme.muted;
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.globalAlpha = 0.85;
+        for (let gy = 0; gy <= maxYVal; gy += yStep) {
+          const py = yToPx(gy);
+          ctx.beginPath();
+          ctx.moveTo(padL - 4, py);
+          ctx.lineTo(padL + 3, py);
+          ctx.stroke();
+          ctx.fillText(String(gy), padL - 8, py);
+        }
+
+        // Subtle dashed PNT reference line y = x
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(padL, padT, plotW, plotH);
+        ctx.clip();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(xToPx(0), yToPx(0));
+        ctx.lineTo(xToPx(maxYVal), yToPx(maxYVal));
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // 4. X-axis ticks & prime-power labels (2, 3, 2², 5, 7, 2³, 3², 11, 13, 2⁴)
+        const jumpMap = new Map(allJumps.map(j => [j.n, j]));
+        state.psiHitBoxes = [];
+        const baseY = padT + plotH;
+
+        for (let m = 1; m <= maxTick; m++) {
+          const px = xToPx(m);
+          const j = jumpMap.get(m);
+          const isReached = m <= curX;
+          const isHovered = state.hoveredPsiN === m;
+
+          ctx.save();
+          ctx.strokeStyle = (isHovered || m === curX) ? theme.phi : theme.muted;
+          ctx.lineWidth = (isHovered || m === curX) ? 1.6 : 1;
+          ctx.globalAlpha = j ? (isReached ? 0.9 : 0.45) : 0.35;
+          ctx.beginPath();
+          ctx.moveTo(px, baseY - 3);
+          ctx.lineTo(px, baseY + 4);
+          ctx.stroke();
+
+          if (j) {
+            ctx.fillStyle = (isHovered || m === curX) ? theme.phi : (isReached ? theme.fg : theme.muted);
+            ctx.globalAlpha = isReached || isHovered ? 0.96 : 0.48;
+            ctx.textBaseline = 'middle';
+            if (j.k === 1) {
+              ctx.font = `${isHovered || m === curX ? '700 ' : '500 '}15px Georgia, "Times New Roman", serif`;
+              ctx.textAlign = 'center';
+              ctx.fillText(String(j.p), px, baseY + 18);
+            } else {
+              const pStr = String(j.p);
+              const kStr = String(j.k);
+              ctx.font = `${isHovered || m === curX ? '700 ' : '500 '}15px Georgia, "Times New Roman", serif`;
+              const wP = ctx.measureText(pStr).width;
+              ctx.font = '600 11px Georgia, "Times New Roman", serif';
+              const wK = ctx.measureText(kStr).width;
+              const sx = px - (wP + wK) / 2;
+              ctx.textAlign = 'left';
+              ctx.font = `${isHovered || m === curX ? '700 ' : '500 '}15px Georgia, "Times New Roman", serif`;
+              ctx.fillText(pStr, sx, baseY + 18);
+              ctx.font = '600 11px Georgia, "Times New Roman", serif';
+              ctx.fillText(kStr, sx + wP + 0.5, baseY + 12);
+            }
+          }
+          ctx.restore();
+
+          const halfW = (plotW / maxX) * 0.48;
+          state.psiHitBoxes.push({
+            n: m,
+            x: px,
+            hw: halfW,
+            jump: j || null,
+            yVal: chebyshevPsi(m),
+          });
+        }
+
+        // Helper to trace staircase path up to endX
+        const traceStaircase = (endX) => {
+          ctx.beginPath();
+          ctx.moveTo(xToPx(0), yToPx(0));
+          let prevY = 0;
+          for (let i = 0; i < allJumps.length; i++) {
+            const j = allJumps[i];
+            if (j.n > endX) break;
+            ctx.lineTo(xToPx(j.n), yToPx(prevY));
+            ctx.lineTo(xToPx(j.n), yToPx(j.yAfter));
+            prevY = j.yAfter;
+          }
+          ctx.lineTo(xToPx(Math.min(maxX, endX)), yToPx(prevY));
+          return prevY;
+        };
+
+        // 5. Ghost full staircase up to maxX
+        ctx.save();
+        traceStaircase(maxX);
+        ctx.strokeStyle = theme.phi;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = theme.isLight ? 0.20 : 0.18;
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Active glowing golden staircase up to current x (with clean right plateau)
+        const drawEndX = Math.min(maxX, Math.max(animX, 1) + (curX === maxTick ? 0.65 : 0.45));
+        ctx.save();
+        ctx.lineJoin = 'miter';
+        ctx.lineCap = 'round';
+        traceStaircase(drawEndX);
+        ctx.strokeStyle = theme.phi;
+        ctx.lineWidth = 7;
+        ctx.globalAlpha = theme.isLight ? 0.18 : 0.24;
+        ctx.stroke();
+
+        const endYVal = traceStaircase(drawEndX);
+        ctx.strokeStyle = theme.phi;
+        ctx.lineWidth = 2.6;
+        ctx.globalAlpha = 0.98;
+        ctx.stroke();
+
+        // Right-end ψ(x) label
+        const endPxX = xToPx(drawEndX);
+        const endPxY = yToPx(endYVal);
+        ctx.beginPath();
+        ctx.arc(endPxX, endPxY, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = theme.phi;
+        ctx.globalAlpha = 1;
+        ctx.fill();
+
+        ctx.font = 'italic 600 16px Georgia, "Times New Roman", serif';
+        ctx.fillStyle = theme.phi;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ψ(x)', Math.min(w - 42, endPxX + 7), endPxY);
+        ctx.restore();
+
+        // 7. Highlight hovered/current jump riser & draw crisp "ln p" step labels
+        allJumps.forEach((j, idx) => {
+          const reached = j.n <= animX + 0.02;
+          const isHovered = state.hoveredPsiN === j.n;
+          const px = xToPx(j.n);
+          const y0 = yToPx(j.yBefore);
+          const y1 = yToPx(j.yAfter);
+
+          if (isHovered || j.n === curX) {
+            ctx.save();
+            // Vertical guide to x-axis
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = theme.phi;
+            ctx.lineWidth = 1.2;
+            ctx.globalAlpha = 0.55;
+            ctx.beginPath();
+            ctx.moveTo(px, y0);
+            ctx.lineTo(px, baseY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Highlighted riser stroke
+            ctx.strokeStyle = isHovered ? theme.accent : theme.phi;
+            ctx.lineWidth = 4;
+            ctx.globalAlpha = 0.95;
+            ctx.beginPath();
+            ctx.moveTo(px, y0);
+            ctx.lineTo(px, y1);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(px, y1, 4.5 + (isHovered ? pulse * 1.2 : 0), 0, Math.PI * 2);
+            ctx.fillStyle = isHovered ? theme.accent : theme.phi;
+            ctx.fill();
+            ctx.restore();
+          }
+
+          if (!reached && !isHovered) return;
+
+          // Place "ln p" neatly right next to each jump (matching screenshot)
+          ctx.save();
+          ctx.font = `${isHovered ? '700 ' : '600 '}12px Georgia, "Times New Roman", serif`;
+          ctx.fillStyle = isHovered ? theme.accent : theme.phi;
+          ctx.globalAlpha = reached ? 0.96 : 0.55;
+          ctx.textBaseline = 'middle';
+          const label = `ln ${j.p}`;
+          if (j.n === 2) {
+            // Put ln 2 just above-left of the first tiny step (like the screenshot!)
+            ctx.textAlign = 'right';
+            ctx.fillText(label, px - 4, y1 - 8);
+          } else {
+            ctx.textAlign = 'left';
+            const riserMidY = (y0 + y1) / 2;
+            const nextJ = allJumps[idx + 1];
+            const tightNext = nextJ && (nextJ.n - j.n === 1);
+            const ly = tightNext ? Math.min(baseY - 12, y0 + 2) : riserMidY + 2;
+            ctx.fillText(label, px + 4, ly);
+          }
+          ctx.restore();
+        });
+      }
+
       // Unified Animation Frame Dispatcher
       function draw(now) {
         computeLayout();
-        if (state.mode === 'logz') {
+        if (isPsi()) {
+          drawPsiScene(now);
+        } else if (state.mode === 'logz') {
           drawLogZetaScene(now);
         } else if (isPhiBuckets()) {
           drawPhiScene(now);
@@ -2599,15 +3127,21 @@
       });
 
       // Hovering function symbols inside diagram spotlights top definition
-      [seriesFnLabel, panelFnReadout].forEach(el => {
-        el.addEventListener('mouseenter', () => {
-          state.hoveredDef = cfg().fnDefKey;
-          syncDefSpotlight();
-        });
-        el.addEventListener('mouseleave', () => {
-          state.hoveredDef = null;
-          syncDefSpotlight();
-        });
+      seriesFnLabel.addEventListener('mouseenter', () => {
+        state.hoveredDef = cfg().fnDefKey;
+        syncDefSpotlight();
+      });
+      seriesFnLabel.addEventListener('mouseleave', () => {
+        state.hoveredDef = null;
+        syncDefSpotlight();
+      });
+      panelFnReadout.addEventListener('mouseenter', () => {
+        state.hoveredDef = isPsi() ? 'fn_psi' : cfg().fnDefKey;
+        syncDefSpotlight();
+      });
+      panelFnReadout.addEventListener('mouseleave', () => {
+        state.hoveredDef = null;
+        syncDefSpotlight();
       });
 
       // Chapter tab buttons (click switches mode; hover highlights matching definition card)
@@ -2618,13 +3152,14 @@
           setMode(modeKey);
         });
         btn.addEventListener('mouseenter', () => {
-          const defKey = MODES[modeKey]?.fnDefKey;
+          const defKey = modeKey === 'psi' ? 'fn_psi' : MODES[modeKey]?.fnDefKey;
           if (!defKey) return;
           state.hoveredDef = defKey;
           syncDefSpotlight();
         });
         btn.addEventListener('mouseleave', () => {
-          if (state.hoveredDef === MODES[modeKey]?.fnDefKey) {
+          const defKey = modeKey === 'psi' ? 'fn_psi' : MODES[modeKey]?.fnDefKey;
+          if (state.hoveredDef === defKey) {
             state.hoveredDef = null;
             syncDefSpotlight();
           }
@@ -2644,6 +3179,33 @@
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
+
+        if (isPsi()) {
+          let hit = null;
+          for (let i = 0; i < state.psiHitBoxes.length; i++) {
+            const hb = state.psiHitBoxes[i];
+            if (Math.abs(mx - hb.x) <= hb.hw && my >= 48 && my <= layout.h - 8) {
+              hit = hb;
+              break;
+            }
+          }
+          const nextN = hit ? hit.n : -1;
+          const changed = nextN !== state.hoveredPsiN;
+          state.hoveredPsiN = nextN;
+          if (hit) {
+            if (hit.jump) {
+              const pStr = hit.jump.k === 1 ? `${hit.jump.p}` : `${hit.jump.p}^${hit.jump.k}`;
+              hoverTip.textContent = `x=${hit.n} (${pStr}): +ln ${hit.jump.p} ≈ +${hit.jump.step.toFixed(3)} → ψ(${hit.n}) ≈ ${hit.yVal.toFixed(3)}`;
+            } else {
+              hoverTip.textContent = `x=${hit.n} (${formatFactorization(factorize(hit.n))}): Λ(${hit.n}) = 0 (flat) · ψ(${hit.n}) ≈ ${hit.yVal.toFixed(3)}`;
+            }
+            hoverTip.style.opacity = '1';
+          } else {
+            hoverTip.style.opacity = '0';
+          }
+          if (changed) syncPsiRows();
+          return;
+        }
 
         if (state.mode === 'logz') {
           let hit = null;
@@ -2722,6 +3284,7 @@
         state.hoveredCell = null;
         state.hoveredFracIdx = -1;
         state.hoveredLogCell = null;
+        state.hoveredPsiN = -1;
         hoverTip.style.opacity = '0';
         syncFactorRowStyles(state.lastHitSet, true);
       });
@@ -2730,6 +3293,18 @@
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left;
         const my = e.clientY - rect.top;
+
+        if (isPsi()) {
+          for (let i = 0; i < state.psiHitBoxes.length; i++) {
+            const hb = state.psiHitBoxes[i];
+            if (Math.abs(mx - hb.x) <= hb.hw && my >= 48 && my <= layout.h - 8) {
+              stopPlaying();
+              setN(hb.n, { replay: false });
+              return;
+            }
+          }
+          return;
+        }
 
         if (state.mode === 'logz') {
           for (let i = 0; i < state.logHitBoxes.length; i++) {
@@ -2809,11 +3384,11 @@
       mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
       new ResizeObserver(() => computeLayout()).observe(canvasWrap);
 
-      // Boot on D_f·ζ f(k)=φ(k) grid at n = 6 (with Σφ(k)=n separated as its own top-level tab)
+      // Boot on Chebyshev ψ(x) staircase at x = 12 (showing −ζ'(s)/ζ(s) and jumps through 11)
       refreshTheme();
       computeLayout();
       syncDefSpotlight();
-      setN(6, { replay: true });
+      setN(12, { replay: true });
       requestAnimationFrame(draw);
     })();
   </script>
