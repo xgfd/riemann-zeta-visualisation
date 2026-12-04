@@ -22,7 +22,7 @@ Interactive visual notes covering all 24 mathematical functions, 5 chapters, and
 3. **$\ln\zeta(s)$, Chebyshev $\psi(x)$ & Fourier**
    - 3-stage morph from Euler product ($\times$) through $\ln$ ($\times \to +$) to the Taylor series leaving weight $1/k$ on pure prime powers $p^k$.
    - Chebyshev staircase $\psi(x) = \sum_{n \le x}\Lambda(n) = \sum_{p^k \le x}\ln p = \ln\operatorname{lcm}(1 \dots \lfloor x \rfloor)$.
-   - Fourier Prime-Power Spectrum along $s = 2 + it$ ($\omega = \ln p^k$) & Mellin / Laplace volume-slicing bridge $-\frac{\zeta'(s)}{s\zeta(s)} = \int_1^\infty \psi(x)x^{-s-1}\,dx = \int_0^\infty \psi(e^u)e^{-su}\,du$.
+   - Fourier Prime-Power Spectrum along $s = 2 + it$ ($\omega = \ln p^k$), Mellin / Laplace volume-slicing bridge $-\frac{\zeta'(s)}{s\zeta(s)} = \int_1^\infty \psi(x)x^{-s-1}\,dx = \int_0^\infty \psi(e^u)e^{-su}\,du$, and **Real $e^{-su}$ vs Complex Waves** showing why positive monotonic real decays blur together while complex waves isolate any target point $u_0$.
 4. **$\eta(s)$ & Complex $\zeta(s)$**
    - Analytic continuation via alternating $\eta(s) = (1 - 2^{1-s})\zeta(s)$ and flipped sigmoid Abel regulator $g(u) = 1/(1 + e^u)$ proving $\zeta(0) = -\frac{1}{2}$, $\zeta(-1) = -\frac{1}{12}$, and trivial zeros $\zeta(-2k) = 0$.
    - Complex Spiral $\zeta(\sigma + it)$ showing how only the critical line $\sigma = \frac{1}{2}$ pierces $(0, 0)$ at the nontrivial zeros $\rho_1 \dots \rho_{10}$, alongside the $s$-plane critical strip map.

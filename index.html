@@ -1154,6 +1154,7 @@
           subTabs: [
             { label: '1. Fourier Spectrum', title: 'Counter-rotating by e^{iωt} along s=2+it extracts Λ(n) at ω = ln n', defKey: 'fn_fourier' },
             { label: '2. Mellin / Laplace', title: '∫₁^∞ ψ(x)x⁻ˢ⁻¹dx = ∫₀^∞ ψ(eᵘ)e⁻ˢᵘdu = −ζ′(s)/(sζ(s))', defKey: 'fn_mellin' },
+            { label: '3. Real e⁻ˢᵘ vs Waves', title: 'Why real positive slopes e⁻ˢᵘ blur everything while complex waves build a spotlight at u₀', defKey: 'fn_fourier' },
           ],
           defNotes: {
             dirichlet: 'Along Re(s) = 2, each term Λ(n)/n^{2+it} spins with angular speed ln n — Fourier analysis isolates each prime power!',
@@ -1307,6 +1308,8 @@
         },
         subIdx: { logz: 2, fourier: 0, eta_zeta: 0, spiral: 0, explicit: 0, lfunc: 0, gue: 0 },
         mellinS10: 16,
+        kernelT: 14,
+        kernelTargetU: Math.log(5),
         defsCompact: false,
         narrativeBeat: 7,
         narrativeFull: false,
@@ -1516,13 +1519,13 @@
           accent: 'var(--chart-4)',
           matchModes: ['fourier'],
           paragraphs: [
-            'Slicing one volume under ψ(x) and x⁻ˢ⁻¹ both vertically and horizontally establishes the Mellin bridge ∫₁^∞ ψ(x)x⁻ˢ⁻¹dx = −ζ′(s)/(sζ(s)), which substitutes x = eᵘ into a Laplace transform. On the real axis alone, every term decays monotonically and melts into one unrecoverable number — just like evaluating a polynomial at x = ±1 can\'t isolate coefficients every 5th term without 5th roots of unity.',
-            'Making s = 2 + it complex lets each integer spin in its own Euler-formula frame: n⁻ⁱᵗ = e⁻ⁱᵗˡⁿⁿ gives integer n unique frequency ω = ln n. Counter-rotating the vertical scan by e^{iωt} freezes one target frequency while all others spin around the unit circle and cancel to zero — extracting sharp Λ(n) spikes directly from ζ(s), and reversing back to ψ(x) via Perron\'s integral.'
+            'Slicing one volume under ψ(x) and x⁻ˢ⁻¹ both vertically and horizontally yields ∫₁^∞ ψ(x)x⁻ˢ⁻¹dx = ∫₀^∞ ψ(eᵘ)e⁻ˢᵘdu = −ζ′(s)/(sζ(s)). Think of this integral as a weighted average of ψ(eᵘ) using weight curve e⁻ˢᵘ. For real s > 0, every weight curve e⁻ˢᵘ is strictly positive and smoothly decays downhill: changing s only tilts the decay, so averages stay blurry and never cancel away from a point u₀ to isolate ψ(e^{u₀}) — just as evaluating a polynomial at real ±1 cannot filter every 5th coefficient without 5th roots of unity.',
+            'Making s = 2 + it complex multiplies that decay by oscillating waves e⁻ⁱᵗᵘ = cos(tu) − i sin(tu) (giving integer n spin frequency ω = ln n). Adding waves aligned at u₀ makes them pile up at +1 there and cancel out everywhere else through destructive interference — pulling out sharp Λ(n) spikes directly from ζ(s), and inverting back to ψ(x) via Perron\'s integral.'
           ],
-          takeaway: 'The imaginary axis t assigns each integer a distinct rotation frequency ln n, allowing Fourier cancellation to sieve primes straight from ζ(s).',
+          takeaway: 'Real e⁻ˢᵘ only gives blurry positive weighted averages; complex it turns weights into cancelling waves that focus onto any point u₀.',
           actions: [
+            { label: 'Real e⁻ˢᵘ vs Waves', mode: 'fourier', sub: 2, n: 14 },
             { label: 'Fourier Prime Spectrum', mode: 'fourier', sub: 0, n: 60 },
-            { label: 'Sharpen T = 120', mode: 'fourier', sub: 0, n: 120 },
             { label: 'Mellin 3D Slicing', mode: 'fourier', sub: 1, n: 16 }
           ]
         },
@@ -1769,6 +1772,11 @@
           if (sub === 0) {
             return {
               insight: `Scanning s = 2 + it over t ∈ [−${n}, ${n}]: counter-rotating by e^{iωt} cancels non-matching terms, leaving sharp spikes n²F_T(ln n) ≈ ln p ONLY at prime powers (0 on 6, 10, 12…).`
+            };
+          }
+          if (sub === 2) {
+            return {
+              insight: `Real e⁻ˢᵘ slopes are always positive and monotonically decaying, so every average smears ψ(eᵘ) together. Adding it creates ± waves (bandwidth T = ${state.kernelT}) that pile up at u₀ ≈ ${state.kernelTargetU.toFixed(2)} and cancel away from it!`
             };
           }
           const s = state.mellinS10 / 10;
@@ -2225,7 +2233,7 @@
                 }
               ));
             });
-          } else {
+          } else if (sub === 1) {
             [1.2, 1.4, 1.6, 2.0, 2.5, 3.0].forEach((sVal, i) => {
               if (i > 0) addSep('·');
               const s10 = Math.round(sVal * 10);
@@ -2236,6 +2244,19 @@
                 'text-[var(--chart-4)]',
                 `Set Mellin parameter s = ${sVal.toFixed(1)}`,
                 () => { stopPlaying(); setN(s10, { replay: false }); }
+              ));
+            });
+          } else {
+            [2, 3, 5, 7, 11, 13].forEach((pVal, i) => {
+              if (i > 0) addSep('·');
+              const uVal = Math.log(pVal);
+              seriesBar.appendChild(makeChip(
+                `u₀=ln ${pVal}`,
+                `≈${uVal.toFixed(2)}`,
+                Math.abs(state.kernelTargetU - uVal) < 0.04,
+                'text-[var(--chart-1)]',
+                `Aim wave spotlight at u₀ = ln ${pVal} ≈ ${uVal.toFixed(3)} (e^{u₀} = ${pVal})`,
+                () => { state.kernelTargetU = uVal; renderSeriesBar(); renderFactorPanel(); }
               ));
             });
           }
@@ -2501,6 +2522,7 @@
       function getSliderConfig() {
         const sub = getSubIdx();
         if (state.mode === 'fourier' && sub === 1) return { varName: 's', min: 12, max: 30, step: 1, val: state.mellinS10, fmt: v => (v / 10).toFixed(1) };
+        if (state.mode === 'fourier' && sub === 2) return { varName: 'T', min: 1, max: 40, step: 1, val: state.kernelT, fmt: v => String(v) };
         if (state.mode === 'eta_zeta' && sub === 1) return { varName: 'k', min: 0, max: 6, step: 1, val: state.n, fmt: v => String(v) };
         if (state.mode === 'eta_zeta' && sub === 0) return { varName: 's', min: 0, max: 20, step: 1, val: state.n, fmt: () => etaSVal().toFixed(1) };
         if (state.mode === 'gue' && sub === 1) return { varName: 'n', min: 0, max: ROBIN_BENCH.length - 1, step: 1, val: Math.max(0, state.hoveredItemIdx >= 0 ? state.hoveredItemIdx : 14), fmt: v => String(ROBIN_BENCH[v].n) };
@@ -2516,7 +2538,7 @@
         if (state.mode === 'explicit') return 'Play K 0→100';
         if (state.mode === 'pi_li') return 'Play x →300';
         if (state.mode === 'lfunc') return 'Play x →500';
-        if (state.mode === 'fourier') return sub === 0 ? 'Play T→120' : 'Play s→3.0';
+        if (state.mode === 'fourier') return sub === 0 ? 'Play T→120' : sub === 1 ? 'Play s→3.0' : 'Play T 1→40';
         if (state.mode === 'eta_zeta') return sub === 0 ? 'Sweep s' : 'Play k 0→6';
         if (state.mode === 'gue') return sub === 0 ? 'Play N→100' : sub === 1 ? 'Scan n' : 'Step 1→4';
         if (isPsi()) return 'Play 1→13';
@@ -2603,7 +2625,7 @@
               factorList.appendChild(el);
             }
             sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]">&omega; = ln n &middot; multiplying by n&sup2; recovers <span class="text-[var(--chart-2)] font-semibold">&Lambda;(n)</span></span>`;
-          } else {
+          } else if (sub === 1) {
             const s = state.mellinS10 / 10;
             const z = evalZetaComplex(s, 0).re;
             panelHeaderLeft.innerHTML = `<span class="italic">s</span> = <span class="text-[var(--chart-4)]">${s.toFixed(1)}</span>`;
@@ -2621,6 +2643,34 @@
               factorList.appendChild(el);
             });
             sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]">&int;<sub>1</sub><sup>&infin;</sup>&psi;(x)x<sup>&minus;s&minus;1</sup>dx = &int;<sub>0</sub><sup>&infin;</sup>&psi;(e<sup>u</sup>)e<sup>&minus;su</sup>du</span>`;
+          } else {
+            const T = state.kernelT, u0 = state.kernelTargetU;
+            const spotW = (Math.PI / T).toFixed(2);
+            panelHeaderLeft.innerHTML = `<span class="italic">T</span> = <span class="text-[var(--chart-1)]">${T}</span>`;
+            panelFnExpr.innerHTML = 'u&#8320;';
+            panelVal.textContent = u0.toFixed(2);
+            panelVal.className = 'text-[var(--chart-1)] tabular-nums';
+            colHeaderLeft.innerHTML = 'Real slope vs Complex wave';
+            [
+              { lhs: 'Real e⁻ˢᵘ (s = 1, 2, 3)', rhs: '> 0 blurry', c: 'text-[var(--chart-2)]' },
+              { lhs: 'Waves cos(t(u − u₀))', rhs: '±1 cancel', c: 'text-[var(--chart-4)]' },
+              { lhs: 'Spotlight width π / T', rhs: `±${spotW}`, c: 'text-[var(--chart-1)]' },
+            ].forEach(r => {
+              const el = document.createElement('div');
+              el.className = 'flex items-center justify-between px-1.5 py-0.5 rounded-md text-sm bg-[var(--background)] border border-[var(--card-border)]';
+              el.innerHTML = `<span class="math-serif font-medium ${r.c}">${r.lhs}</span><span class="font-mono text-xs font-semibold ${r.c}">${r.rhs}</span>`;
+              factorList.appendChild(el);
+            });
+            [2, 3, 5, 7, 11].forEach(pVal => {
+              const uVal = Math.log(pVal);
+              const isFocus = Math.abs(u0 - uVal) < 0.04;
+              const el = document.createElement('div');
+              el.className = `flex items-center justify-between px-1.5 py-0.5 rounded-md text-sm cursor-pointer border ${isFocus ? 'border-[var(--chart-1)] bg-[var(--secondary)]' : 'border-transparent hover:bg-[var(--secondary)]'}`;
+              el.innerHTML = `<span class="math-serif">Target u₀ = ln ${pVal}</span><span class="font-mono text-xs text-[var(--chart-1)]">ψ(${pVal}) ≈ ${chebyshevPsi(pVal).toFixed(2)}</span>`;
+              el.addEventListener('click', () => { state.kernelTargetU = uVal; renderSeriesBar(); renderFactorPanel(); });
+              factorList.appendChild(el);
+            });
+            sumStrip.innerHTML = `<span class="text-[var(--muted-foreground)]">1/T &int;<sub>0</sub><sup>T</sup> cos(t(u&minus;u&#8320;))dt = <span class="text-[var(--chart-1)] font-semibold">sin(T&Delta;u)/(T&Delta;u)</span></span>`;
           }
         } else if (m === 'eta_zeta') {
           if (sub === 0) {
@@ -3113,6 +3163,12 @@
           renderFactorPanel();
           return;
         }
+        if (state.mode === 'fourier' && sub === 2) {
+          state.kernelT = Math.max(1, Math.min(40, Math.round(newN)));
+          renderSeriesBar();
+          renderFactorPanel();
+          return;
+        }
         if (state.mode === 'gue' && sub === 1) {
           const idx = Math.max(0, Math.min(ROBIN_BENCH.length - 1, Math.round(newN)));
           state.hoveredItemIdx = idx;
@@ -3200,8 +3256,8 @@
         const sl = getSliderConfig();
         const limit = m === 'pi_li' ? 300 : m === 'lfunc' ? 500 : m === 'psi' ? 13 : m === 'phi_buckets' ? 12 : ['d', 'sigma', 'phi_grid'].includes(m) ? BASE_SERIES_MAX : sl.max;
         const step = m === 'pi_li' ? 10 : m === 'lfunc' ? 15 : m === 'explicit' ? 2 : m === 'fourier' ? (sub === 0 ? 5 : 1) : (sl.step || 1);
-        const delay = m === 'spiral' ? 120 : m === 'explicit' ? 130 : m === 'pi_li' || m === 'lfunc' ? 150 : m === 'eta_zeta' ? 650 : 1200;
-        const curVal = m === 'fourier' && sub === 1 ? state.mellinS10 : (m === 'gue' && sub === 1) ? Number(nSlider.value) : (m === 'gue' && sub === 2) ? Number(nSlider.value) : state.n;
+        const delay = m === 'spiral' ? 120 : m === 'explicit' ? 130 : (m === 'fourier' && sub === 2) ? 140 : m === 'pi_li' || m === 'lfunc' ? 150 : m === 'eta_zeta' ? 650 : 1200;
+        const curVal = m === 'fourier' && sub === 1 ? state.mellinS10 : (m === 'fourier' && sub === 2) ? state.kernelT : (m === 'gue' && sub === 1) ? Number(nSlider.value) : (m === 'gue' && sub === 2) ? Number(nSlider.value) : state.n;
 
         state.playTimer = setTimeout(() => {
           if (!state.playing) return;
@@ -3221,7 +3277,7 @@
         const sub = getSubIdx();
         const sl = getSliderConfig();
         const limit = m === 'pi_li' ? 300 : m === 'lfunc' ? 500 : m === 'psi' ? 13 : m === 'phi_buckets' ? 12 : ['d', 'sigma', 'phi_grid'].includes(m) ? BASE_SERIES_MAX : sl.max;
-        const curVal = m === 'fourier' && sub === 1 ? state.mellinS10 : sl.val;
+        const curVal = m === 'fourier' && sub === 1 ? state.mellinS10 : (m === 'fourier' && sub === 2) ? state.kernelT : sl.val;
         if (!state.hasPlayedOnce || curVal >= limit) {
           state.hasPlayedOnce = true;
           if (['d', 'sigma', 'phi_grid'].includes(m)) setGridSize(6);
@@ -4150,7 +4206,7 @@
             state.canvasHitBoxes.push({ x: px, y: padT + plotH / 2, hw: (plotW / (xMax - xMin)) * 0.45, hh: plotH / 2, m, pp });
           }
           ctx.restore();
-        } else {
+        } else if (sub === 1) {
           // Mellin / Laplace two-slicing geometric bridge
           const s = state.mellinS10 / 10;
           const pm = drawPlotBox(42, 22, 36, 36, 1.0, 12.6, 0, 8.2, `Mellin Transform Volume: ∫₁^∞ ψ(x)x⁻ˢ⁻¹dx = −ζ′(s)/(sζ(s))`, `s = ${s.toFixed(1)}`);
@@ -4194,6 +4250,110 @@
           [2, 3, 4, 5, 7, 8, 9, 11].forEach(xv => ctx.fillText(String(xv), xToPx(xv), padT + plotH + 8));
           ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
           ctx.fillStyle = theme.fg; ctx.fillText('-- weight x⁻ˢ⁻¹ (x = eᵘ Laplace dual)', padL + 10, padT + 14);
+          ctx.restore();
+        } else {
+          // Real positive e^{-su} vs Complex cancelling waves e^{-(σ+it)u}
+          const T = state.kernelT, u0 = state.kernelTargetU;
+          const padL = 44, padR = 20, xMin = 0, xMax = 3.1;
+          const plotW = Math.max(160, w - padL - padR);
+          const xToPx = u => padL + ((u - xMin) / (xMax - xMin)) * plotW;
+          const topT = 32, topH = 122, botT = 202, botH = h - botT - 30;
+          const topY = yv => topT + topH - (yv / 1.15) * topH;
+          const botY = yv => botT + botH - ((yv + 0.55) / 1.72) * botH;
+          state.plotMetrics = { padL, plotW, xMin, xMax, xToPx };
+
+          // Top panel title + axes
+          ctx.save();
+          ctx.textBaseline = 'middle';
+          ctx.font = '600 14px Georgia, "Times New Roman", serif'; ctx.fillStyle = theme.fg; ctx.textAlign = 'left';
+          ctx.fillText('Real s > 0: e⁻ˢᵘ (positive downhill blur — no sign flips)', 14, 15);
+          ctx.font = '12px system-ui, -apple-system, sans-serif'; ctx.fillStyle = theme.phi; ctx.textAlign = 'right';
+          ctx.fillText('All curves > 0', w - 12, 15);
+          ctx.strokeStyle = theme.border; ctx.lineWidth = 1; ctx.globalAlpha = 0.7;
+          ctx.beginPath(); ctx.moveTo(padL, topT); ctx.lineTo(padL, topT + topH); ctx.lineTo(padL + plotW, topT + topH); ctx.stroke();
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = theme.muted; ctx.textAlign = 'right';
+          ctx.fillText('1.0', padL - 6, topY(1)); ctx.fillText('0', padL - 6, topY(0));
+
+          // Plot real exponentials s = 1, 2, 3
+          const STEPS = 220;
+          [
+            { s: 1, col: theme.muted, lbl: 's=1' },
+            { s: 2, col: theme.phi, lbl: 's=2' },
+            { s: 3, col: theme.weight, lbl: 's=3' },
+          ].forEach((crv, idx) => {
+            ctx.beginPath();
+            for (let i = 0; i <= STEPS; i++) {
+              const u = xMin + (i / STEPS) * (xMax - xMin);
+              const py = topY(Math.exp(-crv.s * u));
+              if (i === 0) ctx.moveTo(xToPx(u), py); else ctx.lineTo(xToPx(u), py);
+            }
+            ctx.strokeStyle = crv.col; ctx.lineWidth = 2.1; ctx.globalAlpha = 0.9; ctx.stroke();
+            if (crv.s === 2) {
+              ctx.lineTo(xToPx(xMax), topY(0)); ctx.lineTo(xToPx(0), topY(0)); ctx.closePath();
+              ctx.fillStyle = crv.col; ctx.globalAlpha = 0.1; ctx.fill();
+            }
+            ctx.font = '11px Georgia, "Times New Roman", serif'; ctx.fillStyle = crv.col; ctx.globalAlpha = 0.95; ctx.textAlign = 'right';
+            ctx.fillText(crv.lbl, padL + plotW - 6 - idx * 34, topT + 12);
+          });
+
+          // Mid divider + bottom panel title + axes
+          ctx.strokeStyle = theme.border; ctx.lineWidth = 1; ctx.globalAlpha = 0.4;
+          ctx.beginPath(); ctx.moveTo(12, 174); ctx.lineTo(w - 12, 174); ctx.stroke();
+
+          ctx.globalAlpha = 1;
+          ctx.font = '600 14px Georgia, "Times New Roman", serif'; ctx.fillStyle = theme.fg; ctx.textAlign = 'left';
+          ctx.fillText(`Complex s = σ + it: waves cos(t(u − u₀)) spotlight u₀ & cancel elsewhere`, 14, 188);
+          ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = theme.accent; ctx.textAlign = 'right';
+          ctx.fillText(`T=${T} · click to move u₀`, w - 12, 188);
+
+          ctx.strokeStyle = theme.border; ctx.lineWidth = 1; ctx.globalAlpha = 0.7;
+          ctx.beginPath(); ctx.moveTo(padL, botT); ctx.lineTo(padL, botT + botH); ctx.lineTo(padL + plotW, botT + botH); ctx.stroke();
+          ctx.setLineDash([3, 3]); ctx.globalAlpha = 0.4;
+          ctx.beginPath(); ctx.moveTo(padL, botY(0)); ctx.lineTo(padL + plotW, botY(0)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = theme.muted; ctx.textAlign = 'right';
+          ctx.fillText('+1', padL - 6, botY(1)); ctx.fillText('0', padL - 6, botY(0)); ctx.fillText('−.4', padL - 6, botY(-0.4));
+
+          // Target spotlight guide & ±π/T width across both panels
+          const uPx = xToPx(u0), hw = (Math.PI / T) / (xMax - xMin) * plotW;
+          ctx.fillStyle = theme.accent; ctx.globalAlpha = 0.08;
+          ctx.fillRect(Math.max(padL, uPx - hw), botT, Math.min(plotW, hw * 2), botH);
+          ctx.strokeStyle = theme.accent; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2; ctx.globalAlpha = 0.65;
+          ctx.beginPath(); ctx.moveTo(uPx, topT); ctx.lineTo(uPx, botT + botH); ctx.stroke(); ctx.setLineDash([]);
+
+          // Individual component cosine waves cos(t(u - u0)) in clip box
+          ctx.save(); ctx.beginPath(); ctx.rect(padL, botT, plotW, botH); ctx.clip();
+          [0.25, 0.5, 0.75, 1.0].forEach(frac => {
+            const tVal = Math.max(1, T * frac);
+            ctx.beginPath();
+            for (let i = 0; i <= STEPS; i++) {
+              const u = xMin + (i / STEPS) * (xMax - xMin);
+              const py = botY(0.55 * Math.cos(tVal * (u - u0)));
+              if (i === 0) ctx.moveTo(xToPx(u), py); else ctx.lineTo(xToPx(u), py);
+            }
+            ctx.strokeStyle = theme.taylor; ctx.lineWidth = 1; ctx.globalAlpha = 0.25; ctx.stroke();
+          });
+
+          // Combined Sinc spotlight: sin(T(u - u0)) / (T(u - u0))
+          ctx.beginPath();
+          for (let i = 0; i <= STEPS; i++) {
+            const u = xMin + (i / STEPS) * (xMax - xMin);
+            const z = T * (u - u0);
+            const py = botY(Math.abs(z) < 1e-6 ? 1 : Math.sin(z) / z);
+            if (i === 0) ctx.moveTo(xToPx(u), py); else ctx.lineTo(xToPx(u), py);
+          }
+          ctx.strokeStyle = theme.accent; ctx.lineWidth = 5; ctx.globalAlpha = 0.18; ctx.stroke();
+          ctx.lineWidth = 2.4; ctx.globalAlpha = 0.98; ctx.stroke();
+          ctx.restore();
+
+          // Peak dot at (u0, 1) and u-axis labels
+          ctx.fillStyle = theme.accent; ctx.globalAlpha = 1;
+          ctx.beginPath(); ctx.arc(uPx, botY(1), 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(uPx, topY(Math.exp(-2 * u0)), 4, 0, Math.PI * 2); ctx.fillStyle = theme.phi; ctx.fill();
+
+          ctx.font = '11px ui-monospace, monospace'; ctx.fillStyle = theme.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0].forEach(uv => ctx.fillText(uv.toFixed(1), xToPx(uv), botT + botH + 7));
+          ctx.font = '600 11px Georgia, "Times New Roman", serif'; ctx.fillStyle = theme.accent;
+          ctx.fillText(`u₀=${u0.toFixed(2)}`, uPx, botT + botH + 17);
           ctx.restore();
         }
       }
@@ -4752,6 +4912,17 @@
           } else hoverTip.style.opacity = '0';
           return;
         }
+        if (state.mode === 'fourier' && getSubIdx() === 2 && state.plotMetrics) {
+          const pm = state.plotMetrics;
+          if (mx >= pm.padL && mx <= pm.padL + pm.plotW) {
+            const hu = Math.max(pm.xMin, Math.min(pm.xMax, pm.xMin + ((mx - pm.padL) / pm.plotW) * (pm.xMax - pm.xMin)));
+            const z = state.kernelT * (hu - state.kernelTargetU);
+            const sincV = Math.abs(z) < 1e-6 ? 1 : Math.sin(z) / z;
+            hoverTip.textContent = `u=${hu.toFixed(2)} (x≈${Math.exp(hu).toFixed(1)}): real e⁻²ᵘ=${Math.exp(-2 * hu).toFixed(3)} · wave avg=${sincV.toFixed(2)}`;
+            hoverTip.style.opacity = '1';
+          } else hoverTip.style.opacity = '0';
+          return;
+        }
         if (isPsi()) {
           const hit = state.psiHitBoxes.find(hb => Math.abs(mx - hb.x) <= hb.hw && my >= 48 && my <= layout.h - 8);
           const nextN = hit ? hit.n : -1;
@@ -4814,6 +4985,16 @@
       canvas.addEventListener('click', (e) => {
         const rect = canvas.getBoundingClientRect();
         const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        if (state.mode === 'fourier' && getSubIdx() === 2 && state.plotMetrics) {
+          const pm = state.plotMetrics;
+          if (mx >= pm.padL && mx <= pm.padL + pm.plotW) {
+            const hu = Math.max(0.15, Math.min(2.95, pm.xMin + ((mx - pm.padL) / pm.plotW) * (pm.xMax - pm.xMin)));
+            state.kernelTargetU = hu;
+            renderSeriesBar();
+            renderFactorPanel();
+          }
+          return;
+        }
         if (isPsi()) {
           const hb = state.psiHitBoxes.find(h => Math.abs(mx - h.x) <= h.hw && my >= 48 && my <= layout.h - 8);
           if (hb) { stopPlaying(); setN(hb.n, { replay: false }); }
