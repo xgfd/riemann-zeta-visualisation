@@ -126,6 +126,9 @@
         <span class="font-semibold tracking-wide uppercase">Definitions &middot; All Video Functions (24)</span>
         <div class="flex items-center gap-2">
           <span class="text-xs sm:text-sm hidden sm:inline">Hover to define &amp; spotlight &middot; Click to jump</span>
+          <button id="jumpStoryBtn" type="button"
+            class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+            title="Scroll down to the 10-beat Video Narrative walkthrough">Story &darr;</button>
           <button id="toggleDefsBtn" type="button"
             class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
             title="Show or collapse the 20 glossary function cards below the 4 core series">Compact</button>
@@ -472,6 +475,32 @@
         </div>
       </div>
     </div>
+
+    <!-- Section 5: Synchronized Video Narrative & Main Ideas -->
+    <section id="narrativeSection" class="pt-2 border-t border-[var(--card-border)] space-y-2 select-text">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold tracking-wide uppercase text-[var(--muted-foreground)]">Video Narrative &middot; Main Ideas</span>
+          <span id="narrativeBadge" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-xs font-mono text-[var(--foreground)]">Beat 8 of 10</span>
+          <a href="https://www.youtube.com/watch?v=oFX1JteHx5E" target="_blank" rel="noopener"
+            class="text-xs text-[var(--chart-1)] hover:underline">Watch source video (90m) &#8599;</a>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="narrativePrevBtn" type="button"
+            class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+            title="Previous story beat">&lsaquo; Prev</button>
+          <button id="narrativeNextBtn" type="button"
+            class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+            title="Next story beat">Next &rsaquo;</button>
+          <button id="narrativeViewBtn" type="button"
+            class="px-2.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-xs font-medium text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer"
+            title="Switch between focused Single Beat view and Full 10-Beat Essay">Full Story (10)</button>
+        </div>
+      </div>
+
+      <div id="narrativeTimeline" class="flex flex-wrap items-center gap-1"></div>
+      <div id="narrativeBody" class="space-y-2"></div>
+    </section>
 
   </div>
 
@@ -1279,6 +1308,8 @@
         subIdx: { logz: 2, fourier: 0, eta_zeta: 0, spiral: 0, explicit: 0, lfunc: 0, gue: 0 },
         mellinS10: 16,
         defsCompact: false,
+        narrativeBeat: 7,
+        narrativeFull: false,
         prevN: 20,
         gridSize: 6,
         playing: false,
@@ -1327,12 +1358,21 @@
       const canvas = document.getElementById('gridCanvas');
       const ctx = canvas.getContext('2d');
       const canvasWrap = document.getElementById('canvasWrap');
+      const chapterBar = document.getElementById('chapterBar');
       const chapterTabs = document.getElementById('chapterTabs');
       const chapterBtns = chapterTabs.querySelectorAll('.ch-btn');
       const chapterModeTabs = document.getElementById('chapterModeTabs');
       const chapterDesc = document.getElementById('chapterDesc');
+      const jumpStoryBtn = document.getElementById('jumpStoryBtn');
       const toggleDefsBtn = document.getElementById('toggleDefsBtn');
       const defsExpandedRows = document.getElementById('defsExpandedRows');
+      const narrativeSection = document.getElementById('narrativeSection');
+      const narrativeBadge = document.getElementById('narrativeBadge');
+      const narrativePrevBtn = document.getElementById('narrativePrevBtn');
+      const narrativeNextBtn = document.getElementById('narrativeNextBtn');
+      const narrativeViewBtn = document.getElementById('narrativeViewBtn');
+      const narrativeTimeline = document.getElementById('narrativeTimeline');
+      const narrativeBody = document.getElementById('narrativeBody');
       const seriesRow = document.getElementById('seriesRow');
       const seriesTitle = document.getElementById('seriesTitle');
       const seriesFnLabel = document.getElementById('seriesFnLabel');
@@ -1360,6 +1400,330 @@
       const replayBtn = document.getElementById('replayBtn');
       const hoverTip = document.getElementById('hoverTip');
       const defCards = document.querySelectorAll('.def-card');
+
+      // 10-Beat Chronological Narrative capturing all main ideas of the video
+      const NARRATIVE_BEATS = [
+        {
+          id: 0,
+          short: '0. Prologue',
+          time: '00:00–03:27',
+          title: 'The Spiral Flower & The Nov 2026 Breakthrough',
+          mode: 'spiral',
+          sub: 0,
+          defaultN: 35,
+          accent: 'var(--chart-1)',
+          matchModes: [],
+          paragraphs: [
+            'Climb straight up the vertical critical line Re(s) = ½ in the complex plane, and ζ(½ + it) paints a blooming spiral that keeps returning to pierce (0, 0) with uncanny precision. Behind where those zeros land sits a 167-year mystery locking down over a thousand number-theory theorems — and astonishingly matching energy levels inside heavy atomic nuclei.',
+            'On November 20, 2026 — coinciding with Riemann\'s 200th birth anniversary — number theorist Levent Alpoge and Claude released a 17-million-line Lean 4 proof (over 250,000 pages if printed) for both the Riemann Hypothesis and Generalized Riemann Hypothesis, verified down to core axioms by the Lean/Mathlib community before any human could read every line.'
+          ],
+          takeaway: 'Starting from grade-school integer rectangles, this interactive notebook traces every mathematical bridge needed to see why ζ(s) zeros govern the primes — and how the proof balances errors right onto Re(s) = ½.',
+          actions: [
+            { label: 'Watch Critical Spiral', mode: 'spiral', sub: 0, n: 35 },
+            { label: 'Jump to 2026 Proof', beat: 9 }
+          ]
+        },
+        {
+          id: 1,
+          short: '1. Primes & Li(x)',
+          time: '03:28–09:14',
+          title: 'Primes as Arithmetic Atoms & Gauss\'s 1/ln x Law',
+          mode: 'pi_li',
+          sub: 0,
+          defaultN: 150,
+          accent: 'var(--chart-3)',
+          matchModes: ['pi_li'],
+          paragraphs: [
+            'Twelve pebbles pack neatly into 3×4 or 2×6 rectangles, whereas 7 only stretches into a single indivisible bar. Primes are the atoms of multiplication: the Fundamental Theorem of Arithmetic builds every composite uniquely out of primes, and Euclid\'s N = (∏ p) + 1 proves they never run out — even though factorials (n!+2 … n!+n) create prime deserts of arbitrary length.',
+            'At age 15, Gauss counted primes in thousand-integer blocks and spotted that near x a random number is prime with probability ≈ 1/ln x. Integrating that smooth density gives Li(x) = ∫₂ˣ dt/ln t (outperforming Legendre\'s empirical x/(ln x − 1.08366) asymptotically). Up to 10¹⁹, π(x) stays below Li(x) — yet Littlewood (1914) used Riemann\'s machinery to prove π(x) overtakes Li(x) infinitely often, first near 1.398×10³¹⁶ (far past the 10⁸⁰ atoms in the observable universe).'
+          ],
+          takeaway: 'Primes look chaotic one by one, but zoomed out they obey a smooth 1/ln x density whose deep fluctuations outlast any brute-force search.',
+          actions: [
+            { label: 'Compare π(x) & Li(x)', mode: 'pi_li', sub: 0, n: 150 },
+            { label: 'Zoom to x = 500', mode: 'pi_li', sub: 0, n: 500 }
+          ]
+        },
+        {
+          id: 2,
+          short: '2. Euler & Basel',
+          time: '09:15–16:40',
+          title: 'Euler\'s Divergent Wizardry & The Euler Product Bridge',
+          mode: 'basel',
+          sub: 0,
+          defaultN: 6,
+          accent: 'var(--chart-4)',
+          matchModes: ['basel'],
+          paragraphs: [
+            'Long before Cauchy formalized convergence, Euler played boldly with divergent sums like 1−1+1−… = ½, 1−2+3−… = ¼, and 1+2+3+… = −1/12 — "impossible" numbers that later turned out to be genuine projections of analytic continuation. His fame began by solving the Basel problem: treating sin(πx)/(πx) like an infinite polynomial factored by its integer roots ±n and matching x² coefficients yielded ζ(2) = π²/6.',
+            'Extending the exponent to s > 1 and expanding geometric series 1/(1−p⁻ˢ) = 1 + p⁻ˢ + p⁻²ˢ + … gave the Euler Product ζ(s) = Π_p (1−p⁻ˢ)⁻¹, turning addition over all integers into multiplication over primes. Sending s → 1⁺ uses harmonic divergence to prove infinitely many primes in 3 lines, while s = 2 reveals that two random integers are coprime with probability 1/ζ(2) = 6/π² ≈ 60.79%.'
+          ],
+          takeaway: 'The Euler product links additive integer sums to multiplicative prime products — sparking analytic number theory.',
+          actions: [
+            { label: 'Factor sin(πx)/(πx)', mode: 'basel', sub: 0, n: 6 },
+            { label: 'See Euler Product ×', mode: 'logz', sub: 0, n: 6 }
+          ]
+        },
+        {
+          id: 3,
+          short: '3. Dirichlet Hotel',
+          time: '16:41–21:38',
+          title: 'The Infinite Dirichlet Hotel & ×ζ(s) Divisor Operator',
+          mode: 'd',
+          sub: 0,
+          defaultN: 6,
+          accent: 'var(--chart-1)',
+          matchModes: ['d', 'sigma', 'phi_grid', 'phi_buckets'],
+          paragraphs: [
+            'Ordinary generating functions like dice polynomial P(x) = x + … + x⁶ pair outcomes by ADDING exponents (xᵃ·xᵇ = xᵃ⁺ᵇ). Number theory cares about MULTIPLYING integers (a·b = n). Swapping base and exponent to n⁻ˢ creates Dirichlet series: an infinite hotel where room n stands on foundation nˢ and hosts tenant f(n).',
+            'Because a⁻ˢ · b⁻ˢ = (ab)⁻ˢ, multiplying any D_f(s) by ζ(s) gathers every factor pair a·b = n and sums f(k) over all divisors k|n. Setting f=1 yields divisor count d(n) inside ζ(s)²; f(k)=k gives divisor sum σ(n) inside ζ(s−1)ζ(s); and the totient identity Σ_{k|n} φ(k) = n proves D_φ(s) = ζ(s−1)/ζ(s).'
+          ],
+          takeaway: 'Placing integers in the base (n⁻ˢ) makes series multiplication behave as a universal divisor-sum machine.',
+          actions: [
+            { label: 'd(n) Grid', mode: 'd', sub: 0, n: 6 },
+            { label: 'σ(n) Grid', mode: 'sigma', sub: 0, n: 6 },
+            { label: 'φ(n) Grid', mode: 'phi_grid', sub: 0, n: 6 },
+            { label: 'Σφ(k)=n Buckets', mode: 'phi_buckets', sub: 0, n: 12 }
+          ]
+        },
+        {
+          id: 4,
+          short: '4. ln ζ(s) & ψ(x)',
+          time: '21:39–26:40',
+          title: 'Isolating Prime Powers: ln ζ(s), Λ(n) & Chebyshev ψ(x)',
+          mode: 'psi',
+          sub: 0,
+          defaultN: 12,
+          accent: 'var(--chart-2)',
+          matchModes: ['logz', 'psi'],
+          paragraphs: [
+            'Taking ln breaks Euler\'s infinite product (×) into a sum (+) of −ln(1 − p⁻ˢ), stopping distinct primes from cross-multiplying. All mixed composites like 6 = 2·3 drop out completely, leaving only pure prime powers pᵏ carrying Taylor weights 1/k.',
+            'Because complex ln is multi-valued (e^{2πik} = 1), differentiating and negating turns it into the single-valued log-derivative −ζ′(s)/ζ(s) = Σ_{n≥1} Λ(n)/nˢ — canceling 1/k and leaving clean von Mangoldt jumps Λ(pᵏ) = ln p. Accumulating them forms Chebyshev\'s staircase ψ(x) = ln lcm(1…⌊x⌋). Since p², p³… add at most O(√x ln x) and primes near x weigh ≈ ln x, Gauss\'s Prime Number Theorem reduces to showing ψ(x) ~ x.'
+          ],
+          takeaway: '−ζ′(s)/ζ(s) filters out composites and multi-valued logarithms, reducing prime counting π(x) ~ x/ln x to the staircase ψ(x) ~ x.',
+          actions: [
+            { label: 'Play ln ζ Morph', mode: 'logz', sub: 2, n: 8, replay: true },
+            { label: 'Open ψ(x) Staircase', mode: 'psi', sub: 0, n: 12 }
+          ]
+        },
+        {
+          id: 5,
+          short: '5. Complex Fourier',
+          time: '26:41–42:05',
+          title: 'Why Complex Numbers? Mellin, Laplace & Fourier Spinning',
+          mode: 'fourier',
+          sub: 0,
+          defaultN: 50,
+          accent: 'var(--chart-4)',
+          matchModes: ['fourier'],
+          paragraphs: [
+            'Slicing one volume under ψ(x) and x⁻ˢ⁻¹ both vertically and horizontally establishes the Mellin bridge ∫₁^∞ ψ(x)x⁻ˢ⁻¹dx = −ζ′(s)/(sζ(s)), which substitutes x = eᵘ into a Laplace transform. On the real axis alone, every term decays monotonically and melts into one unrecoverable number — just like evaluating a polynomial at x = ±1 can\'t isolate coefficients every 5th term without 5th roots of unity.',
+            'Making s = 2 + it complex lets each integer spin in its own Euler-formula frame: n⁻ⁱᵗ = e⁻ⁱᵗˡⁿⁿ gives integer n unique frequency ω = ln n. Counter-rotating the vertical scan by e^{iωt} freezes one target frequency while all others spin around the unit circle and cancel to zero — extracting sharp Λ(n) spikes directly from ζ(s), and reversing back to ψ(x) via Perron\'s integral.'
+          ],
+          takeaway: 'The imaginary axis t assigns each integer a distinct rotation frequency ln n, allowing Fourier cancellation to sieve primes straight from ζ(s).',
+          actions: [
+            { label: 'Fourier Prime Spectrum', mode: 'fourier', sub: 0, n: 60 },
+            { label: 'Sharpen T = 120', mode: 'fourier', sub: 0, n: 120 },
+            { label: 'Mellin 3D Slicing', mode: 'fourier', sub: 1, n: 16 }
+          ]
+        },
+        {
+          id: 6,
+          short: '6. Breaking s=1',
+          time: '42:06–56:28',
+          title: 'Walking Around the s=1 Pole: η(s), Sigmoid g(u) & Critical Strip',
+          mode: 'eta_zeta',
+          sub: 0,
+          defaultN: 10,
+          accent: 'var(--chart-3)',
+          matchModes: ['eta_zeta', 'spiral'],
+          paragraphs: [
+            'On the real axis, s = 1 looks like an impassable cliff halting Re(s) ≤ 1. On the 2D complex landscape (magnitude as elevation, phase as rainbow hue), s = 1 is merely a single isolated chimney (simple pole) you can walk cleanly around — just as 1/(1−z) extends far outside its geometric series disk.',
+            'Alternating signs η(s) = (1 − 2^{1−s})ζ(s) unlocks Re(s) > 0, and Riemann\'s reflection equation mirrors into Re(s) < 0. Because holomorphic derivatives act as rigid similarity transforms (no squashing tiny squares), analytic continuation is 100% unique. Damping η via flipped sigmoid g(u) = 1/(1+eᵘ) around (0, ½) explains Euler\'s −1/12 (g′(0)/−3) and trivial zeros ζ(−2k) = 0, trapping all remaining nontrivial zeros inside 0 < Re(s) < 1.'
+          ],
+          takeaway: 'Conformal rigidity makes complex ζ(s) unique everywhere off s = 1, validating −1/12, trivial zeros −2k, and confining nontrivial zeros to 0 < Re(s) < 1.',
+          actions: [
+            { label: 'See ζ(−1) = −1/12', mode: 'eta_zeta', sub: 0, n: 10 },
+            { label: 'Flipped Sigmoid g(u)', mode: 'eta_zeta', sub: 1, n: 2 },
+            { label: 'Critical-Line Spiral', mode: 'spiral', sub: 0, n: 35 },
+            { label: 'Off-Line σ = 0.7', mode: 'spiral', sub: 1, n: 35 }
+          ]
+        },
+        {
+          id: 7,
+          short: '7. Explicit Duality',
+          time: '56:29–1:06:25',
+          title: 'Cauchy Residues & The Grand Prime–Zero Duality',
+          mode: 'explicit',
+          sub: 0,
+          defaultN: 20,
+          accent: 'var(--chart-1)',
+          matchModes: ['explicit'],
+          paragraphs: [
+            'Factoring ζ(s) by its zeros turns −ζ′(s)/ζ(s) into simple pole chimneys at s = 1, every zero ρ, s = 0, and −2k. By Cauchy\'s residue theorem (infinitesimal square loops cancel on flat patches and pick up 2πi times residue A around each pole), closing Perron\'s vertical line into a giant left rectangle turns the integral into Riemann\'s Explicit Formula: ψ(x) = x − Σ_ρ x^ρ/ρ − ln(2π) − ½ln(1−x⁻²).',
+            'Each conjugate pair β ± iγ builds a cosine wave −(2x^β/|ρ|)cos(γ ln x − θ) in ln x. Remarkably, primes are the frequencies of ζ(s), and ζ zeros are the harmonics composing ψ(x)! Ruling out zeros on β = 1 (1896) proved the Prime Number Theorem; putting every zero on β = ½ (RH) pins prime fluctuations to the tightest possible O(√x) scale.'
+          ],
+          takeaway: 'Nontrivial zeros act as the harmonics of primes: γ sets each wave\'s pitch and β sets its amplitude envelope x^β.',
+          actions: [
+            { label: 'K = 0 Linear Trend', mode: 'explicit', sub: 0, n: 0 },
+            { label: 'K = 20 Waves', mode: 'explicit', sub: 0, n: 20 },
+            { label: 'K = 100 Sharp Cliffs', mode: 'explicit', sub: 0, n: 100 },
+            { label: 'If RH Failed: β = 0.75', mode: 'explicit', sub: 1, n: 20 }
+          ]
+        },
+        {
+          id: 8,
+          short: '8. L(s,χ) & GUE',
+          time: '1:06:26–1:18:10',
+          title: 'GRH Fairness, RSA, Mills, Robin\'s 5040 & U-238 Nuclear Chaos',
+          mode: 'gue',
+          sub: 0,
+          defaultN: 100,
+          accent: 'var(--chart-3)',
+          matchModes: ['lfunc', 'gue'],
+          paragraphs: [
+            'Replacing room tenant 1 in the Dirichlet hotel with a periodic character χ(n) produces L(s, χ) and Generalized RH: primes ending in 1, 3, 7, 9 split evenly (19,617 / 19,665 / 19,621 / 19,593 below 10⁶). RH guarantees a prime between every n³ and (n+1)³ to pin down Mills\' constant A ≈ 1.30637788 (though Legendre\'s squares n² remain just beyond √x ln²x), doesn\'t break RSA factoring, and makes Miller–Rabin 100% deterministic under bases ≤ 2(ln n)².',
+            'Robin (1984) proved RH is strictly equivalent to divisor sums obeying σ(n) < e^γ n ln ln n for every n > 5040 (Plato\'s ideal 7! is the final exception). Meanwhile, Montgomery and Dyson revealed unfolded zero gaps obey R₂(u) = 1 − (sin πu/(πu))² — identical to heavy uranium-238 nuclear energy levels, motivating the still-open Hilbert–Pólya physical operator search.'
+          ],
+          takeaway: 'RH/GRH unifies prime equidistribution, deterministic primality proofs, Robin\'s 5040 test, and GUE quantum chaos.',
+          actions: [
+            { label: 'Primes mod 10', mode: 'lfunc', sub: 0, n: 200 },
+            { label: 'Robin\'s 5040', mode: 'gue', sub: 1, n: 14 },
+            { label: 'Mills ⌊A^{3ⁿ}⌋', mode: 'gue', sub: 2, n: 4 },
+            { label: 'GUE Zero Repulsion', mode: 'gue', sub: 0, n: 100 }
+          ]
+        },
+        {
+          id: 9,
+          short: '9. 2026 Proof',
+          time: '1:18:11–1:30:27',
+          title: 'Epilogue: The θ-Lift Balance & The Age of Compression',
+          mode: 'explicit',
+          sub: 0,
+          defaultN: 100,
+          accent: 'var(--chart-2)',
+          matchModes: [],
+          paragraphs: [
+            'Historically mathematicians attacked RH along three paths: (1) bounding the fraction of zeros on σ = ½ (Hardy → Selberg → 40% → 67.2% in summer 2026), (2) seeking a quantum Hermitian operator, or (3) importing Stepanov\'s m-th derivative polynomial trick from finite fields — stalled for decades because integers can\'t be differentiated.',
+            'Using the reverse route (smoothed prime-power error ≤ x^{½+ε} rules out zeros right of ½), Alpoge spotted how to merge two tools on toy models, and Claude chained automorphic θ-lift lattices of length m to mimic m-th derivatives: balancing shrinking error x/m against chain growth m hits its exact AM-GM sweet spot at m = √x! Lean 4 compressed from 17M lines to 300k/76k zero-hallucination lines — opening a new era where humans distill AI-mined proofs into crystal intuition, just as Heaviside distilled Maxwell\'s 20 equations into 4.'
+          ],
+          takeaway: 'Balancing x/m + m at m = √x hits Re(s) = ½ on the nose — and formal verification frees mathematicians to craft clarity.',
+          actions: [
+            { label: '100-Zero Explicit Sum', mode: 'explicit', sub: 0, n: 100 },
+            { label: 'Critical-Line Spiral', mode: 'spiral', sub: 0, n: 50 },
+            { label: 'Back to Prologue', beat: 0 }
+          ]
+        }
+      ];
+
+      function findBeatForMode(mode) {
+        const hit = NARRATIVE_BEATS.find(b => b.matchModes.includes(mode));
+        return hit ? hit.id : state.narrativeBeat;
+      }
+
+      function renderNarrative() {
+        const curId = state.narrativeBeat;
+        const curBeat = NARRATIVE_BEATS[curId];
+        narrativeBadge.textContent = `Beat ${curId + 1} of ${NARRATIVE_BEATS.length} · ${curBeat.time}`;
+        narrativeViewBtn.textContent = state.narrativeFull ? 'Single Beat' : `Full Story (${NARRATIVE_BEATS.length})`;
+        narrativePrevBtn.disabled = curId === 0;
+        narrativeNextBtn.disabled = curId === NARRATIVE_BEATS.length - 1;
+        narrativePrevBtn.style.opacity = curId === 0 ? '0.45' : '1';
+        narrativeNextBtn.style.opacity = curId === NARRATIVE_BEATS.length - 1 ? '0.45' : '1';
+
+        narrativeTimeline.innerHTML = '';
+        NARRATIVE_BEATS.forEach(b => {
+          const isCur = b.id === curId;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = isCur
+            ? 'px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)] ring-1 ring-[var(--chart-1)] transition cursor-pointer whitespace-nowrap'
+            : 'px-2 py-0.5 rounded text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition cursor-pointer whitespace-nowrap';
+          btn.textContent = b.short;
+          btn.title = `${b.time} — ${b.title}`;
+          btn.addEventListener('click', () => setNarrativeBeat(b.id, { syncCanvas: true }));
+          narrativeTimeline.appendChild(btn);
+        });
+
+        narrativeBody.innerHTML = '';
+        const list = state.narrativeFull ? NARRATIVE_BEATS : [curBeat];
+        list.forEach(b => {
+          const card = document.createElement('div');
+          const isCur = b.id === curId;
+          card.className = [
+            'rounded-lg border p-3 space-y-2 transition',
+            state.narrativeFull && isCur ? 'border-[var(--chart-1)] bg-[var(--secondary)]' : 'border-[var(--card-border)] bg-[var(--card)]'
+          ].join(' ');
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex flex-wrap items-center justify-between gap-2';
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'flex flex-wrap items-center gap-2';
+          titleWrap.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] text-xs font-mono text-[var(--muted-foreground)]">${b.time}</span><h3 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">${b.title}</h3>`;
+
+          const actionWrap = document.createElement('div');
+          actionWrap.className = 'flex flex-wrap items-center gap-1';
+          b.actions.forEach(act => {
+            const ab = document.createElement('button');
+            ab.type = 'button';
+            ab.className = 'px-2 py-0.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--chart-1)] hover:bg-[var(--secondary)] transition cursor-pointer whitespace-nowrap';
+            ab.textContent = act.label;
+            ab.addEventListener('click', () => {
+              if (act.beat !== undefined) {
+                setNarrativeBeat(act.beat, { syncCanvas: true });
+                return;
+              }
+              state.narrativeBeat = b.id;
+              const sameModeSub = state.mode === act.mode && (act.sub === undefined || getSubIdx(act.mode) === act.sub);
+              if (!sameModeSub) {
+                setMode(act.mode, act.sub ?? null, { syncBeat: false, overrideN: act.n, replay: !!act.replay });
+              } else {
+                stopPlaying();
+                setN(act.n, { replay: !!act.replay });
+              }
+              renderNarrative();
+              chapterBar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+            actionWrap.appendChild(ab);
+          });
+
+          topRow.appendChild(titleWrap);
+          topRow.appendChild(actionWrap);
+          card.appendChild(topRow);
+
+          const prose = document.createElement('div');
+          prose.className = 'space-y-1.5 text-sm leading-relaxed text-[var(--foreground)]';
+          b.paragraphs.forEach(p => {
+            const pEl = document.createElement('p');
+            pEl.textContent = p;
+            prose.appendChild(pEl);
+          });
+          card.appendChild(prose);
+
+          const tip = document.createElement('div');
+          tip.className = 'pl-2.5 py-0.5 text-xs sm:text-sm text-[var(--muted-foreground)] math-serif';
+          tip.style.borderLeft = `2px solid ${b.accent}`;
+          tip.innerHTML = `<span class="font-sans font-semibold text-[var(--foreground)] uppercase tracking-wide text-xs mr-1.5">Key Idea:</span>${b.takeaway}`;
+          card.appendChild(tip);
+
+          narrativeBody.appendChild(card);
+        });
+      }
+
+      function setNarrativeBeat(idx, opts = { syncCanvas: true }) {
+        const clamped = Math.max(0, Math.min(NARRATIVE_BEATS.length - 1, idx));
+        state.narrativeBeat = clamped;
+        const beat = NARRATIVE_BEATS[clamped];
+        if (opts.syncCanvas !== false) {
+          const sameModeAndSub = state.mode === beat.mode && (beat.sub === undefined || getSubIdx(beat.mode) === beat.sub);
+          if (!sameModeAndSub) {
+            setMode(beat.mode, beat.sub ?? null, { syncBeat: false, overrideN: beat.defaultN, replay: !!beat.replay });
+          } else {
+            stopPlaying();
+            setN(beat.defaultN, { replay: !!beat.replay });
+          }
+        }
+        renderNarrative();
+      }
 
       function cfg() { return MODES[state.mode]; }
       function getSubIdx(m = state.mode) { return state.subIdx[m] ?? 0; }
@@ -2685,7 +3049,7 @@
         state.logTimers.push(setTimeout(() => { stopPlaying(); }, 3200));
       }
 
-      function setSubMode(idx) {
+      function setSubMode(idx, opts = {}) {
         state.subIdx[state.mode] = idx;
         state.hoveredItemIdx = -1;
         state.hoveredPlotX = -1;
@@ -2696,15 +3060,25 @@
         if (state.mode === 'eta_zeta') {
           state.n = idx === 0 ? 10 : 1; // s=-1.0 or k=1
         }
+        if (opts.syncBeat !== false && !NARRATIVE_BEATS[state.narrativeBeat].matchModes.includes(state.mode)) {
+          state.narrativeBeat = findBeatForMode(state.mode);
+        }
         renderSeriesBar();
         renderFactorPanel();
         syncDefSpotlight();
+        renderNarrative();
       }
 
-      function setMode(newMode, subOverride = null) {
+      function setMode(newMode, subOverride = null, opts = {}) {
         if (!MODES[newMode]) return;
         const alreadySame = newMode === state.mode && (subOverride === null || subOverride === getSubIdx(newMode));
-        if (alreadySame) return;
+        if (alreadySame) {
+          if (opts.overrideN !== undefined) {
+            stopPlaying();
+            setN(opts.overrideN, { replay: !!opts.replay });
+          }
+          return;
+        }
         stopPlaying();
         state.lastNByMode[state.mode] = state.n;
         state.mode = newMode;
@@ -2718,11 +3092,17 @@
         state.hoveredItemIdx = -1;
         state.hoveredPlotX = -1;
         hoverTip.style.opacity = '0';
-        const restoredN = subOverride !== null && newMode === 'eta_zeta'
-          ? (subOverride === 0 ? 10 : 1)
-          : (state.lastNByMode[newMode] ?? cfg().sliderMin ?? 6);
+        const restoredN = opts.overrideN !== undefined
+          ? opts.overrideN
+          : (subOverride !== null && newMode === 'eta_zeta'
+            ? (subOverride === 0 ? 10 : 1)
+            : (state.lastNByMode[newMode] ?? cfg().sliderMin ?? 6));
+        if (opts.syncBeat !== false && !NARRATIVE_BEATS[state.narrativeBeat].matchModes.includes(newMode)) {
+          state.narrativeBeat = findBeatForMode(newMode);
+        }
         syncDefSpotlight();
-        setN(restoredN, { replay: true });
+        setN(restoredN, { replay: opts.replay !== undefined ? opts.replay : true });
+        renderNarrative();
       }
 
       function setN(newN, opts = {}) {
@@ -4320,10 +4700,25 @@
         });
       });
 
+      jumpStoryBtn.addEventListener('click', () => {
+        narrativeSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
       toggleDefsBtn.addEventListener('click', () => {
         state.defsCompact = !state.defsCompact;
         defsExpandedRows.classList.toggle('hidden', state.defsCompact);
         toggleDefsBtn.textContent = state.defsCompact ? 'Show All 24' : 'Compact';
+      });
+
+      narrativePrevBtn.addEventListener('click', () => {
+        if (state.narrativeBeat > 0) setNarrativeBeat(state.narrativeBeat - 1, { syncCanvas: true });
+      });
+      narrativeNextBtn.addEventListener('click', () => {
+        if (state.narrativeBeat < NARRATIVE_BEATS.length - 1) setNarrativeBeat(state.narrativeBeat + 1, { syncCanvas: true });
+      });
+      narrativeViewBtn.addEventListener('click', () => {
+        state.narrativeFull = !state.narrativeFull;
+        renderNarrative();
       });
 
       seriesFnLabel.addEventListener('mouseenter', () => { state.hoveredDef = cfg().subTabs?.[getSubIdx()]?.defKey || cfg().fnDefKey; syncDefSpotlight(); });
@@ -4476,6 +4871,7 @@
       computeLayout();
       syncDefSpotlight();
       setN(20, { replay: false });
+      renderNarrative();
       requestAnimationFrame(draw);
     })();
   </script>

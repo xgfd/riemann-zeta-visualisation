@@ -1,6 +1,6 @@
 # Riemann Zeta & Riemann Hypothesis — Interactive Visualisation
 
-Interactive visual notes covering all 24 mathematical functions and 5 chapters from [漫士沉思录's Riemann Hypothesis walkthrough](https://www.youtube.com/watch?v=oFX1JteHx5E), connecting prime counting, Dirichlet series multiplication, prime-power logarithms, analytic continuation, nontrivial zeros, and random matrix GUE spacing.
+Interactive visual notes covering all 24 mathematical functions, 5 chapters, and a synchronized 10-beat narrative walkthrough from [漫士沉思录's Riemann Hypothesis walkthrough](https://www.youtube.com/watch?v=oFX1JteHx5E), connecting prime counting, Dirichlet series multiplication, prime-power logarithms, analytic continuation, nontrivial zeros, and random matrix GUE spacing.
 
 ## Live demo
 
@@ -9,7 +9,7 @@ Interactive visual notes covering all 24 mathematical functions and 5 chapters f
 ## What's inside
 
 ### Definitions Glossary (24 Functions)
-- **4 Core Series:** Dirichlet Series $D_f(s) = \sum_{n \ge 1} f(n)/n^s$, Riemann Zeta $\zeta(s) = \sum_{n \ge 1} 1/n^s = \prod_p(1-p^{-s})^{-1}$, Log-Derivative $-\zeta'(s)/\zeta(s) = \sum_{n \ge 1} \Lambda(n)/n^s$, and Dirichlet L-Function $L(s, \chi) = \sum_{n \ge 1} \chi(n)/n^s$ (with a **Compact** toggle to collapse the glossary grid).
+- **4 Core Series:** Dirichlet Series $D_f(s) = \sum_{n \ge 1} f(n)/n^s$, Riemann Zeta $\zeta(s) = \sum_{n \ge 1} 1/n^s = \prod_p(1-p^{-s})^{-1}$, Log-Derivative $-\zeta'(s)/\zeta(s) = \sum_{n \ge 1} \Lambda(n)/n^s$, and Dirichlet L-Function $L(s, \chi) = \sum_{n \ge 1} \chi(n)/n^s$ (with a **Compact** toggle to collapse the glossary grid and a **Story ↓** jump shortcut).
 - **20 Peer Function Cards:** Hover any card to spotlight it across the active diagram, or click to jump straight to its chapter and visualization.
 
 ### 5 Interactive Chapters (14 Views)
@@ -30,6 +30,9 @@ Interactive visual notes covering all 24 mathematical functions and 5 chapters f
    - Riemann Explicit Formula wave reconstruction $\psi(x) = x - \sum_{\rho}\frac{x^\rho}{\rho} - \ln(2\pi) - \frac{1}{2}\ln(1 - x^{-2})$ with up to 100 exact nontrivial zeros and a toggle comparing $\beta = \frac{1}{2}$ (RH) vs off-line $\beta = 0.75$.
    - Dirichlet $L(s, \chi)$ equidistribution of primes ending in $1, 3, 7, 9 \pmod{10}$ and $L(s, \chi_4)$ mod $4$.
    - Montgomery–Dyson GUE Pair Correlation $R_2(u) = 1 - \left(\frac{\sin \pi u}{\pi u}\right)^2$, Robin's criterion $\sigma(n) < e^\gamma n \ln\ln n$ ($n > 5040$), and Mills' prime-generating chain $\lfloor A^{3^n} \rfloor$.
+
+### Synchronized 10-Beat Video Narrative
+- Interactive timeline (`0. Prologue` through `9. 2026 Proof`) synchronized bidirectionally with the live canvas above, plus a **Full Story (10)** mode displaying the complete narrative essay with one-click action chips.
 
 ## Usage
 
